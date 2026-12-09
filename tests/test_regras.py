@@ -72,6 +72,8 @@ CASOS = [
      'Inflação', 'IPCA+ curto (até 5 anos)', 'Brasil'),
     ('NB0511', 'B3 Tesouro IPCA Prazo 5 Anos', 'NU TESOURO IPCA B3 PRAZO 5 ANOS CLASSE DE ÍNDICE - RESPONSABILIDADE LIMITADA', 'ETF-RF', 'FIXED INCOME TRADABLE INSTRUMENT T1', 'ETF Renda Fixa',
      'Inflação', 'IPCA+ vários prazos', 'Brasil'),
+    ('WEJR11', 'TEVA ITBR TESOURO IPCA 5 ANOS TOTAL', 'BTG PACTUAL TEVA ITBR IPCA FUNDO DE ÍNDICE', 'ETF-RF', 'FIXED INCOME TRADABLE INSTRUMENT T1', 'ETF Renda Fixa',
+     'Inflação', 'IPCA+ vários prazos', 'Brasil'),
     ('NB1011', 'B3 Tesouro IPCA Prazo 10 Anos', 'NU TESOURO IPCA B3 PRAZO 10 ANOS CLASSE DE ÍNDICE - RESPONSABILIDADE LIMITADA', 'ETF-RF', 'FIXED INCOME TRADABLE INSTRUMENT T1', 'ETF Renda Fixa',
      'Inflação', 'IPCA+ longo (acima de 5 anos)', 'Brasil'),
     ('NTNS11', 'Teva Tesouro IPCA 0 a 4 Anos', 'INVESTO TEVA TESOURO IPCA+ 0 A 4 ANOS ETF CLASSE DE ÍNDICE - RESPONSABILIDADE LIMITADA', 'ETF-RF', 'FIXED INCOME TRADABLE INSTRUMENT T1', 'ETF Renda Fixa',
@@ -251,6 +253,15 @@ class Prazo(unittest.TestCase):
         grupos = {n: REGRAS.classificar([f"B3 Tesouro IPCA Prazo {n} Anos"], hoje=HOJE).estrategia for n in (2, 3, 5, 7, 8, 10)}
         self.assertEqual(grupos, {2: "IPCA+ curto (até 5 anos)", 3: "IPCA+ curto (até 5 anos)", 5: "IPCA+ vários prazos",
                                   7: "IPCA+ vários prazos", 8: "IPCA+ longo (acima de 5 anos)", 10: "IPCA+ longo (acima de 5 anos)"})
+
+    def test_teva_itbr_tesouro_ipca_n_anos_e_duration(self):
+        # "duration da carteira constante em N anos" nos regulamentos do 03BK11, do WEJR11 e do 10BK11 (09/12/2026).
+        prazo = prazo_do_indice(para_regra("TEVA ITBR TESOURO IPCA 5 ANOS TOTAL"), HOJE)
+        self.assertEqual((prazo.anos, prazo.tipo), (5, "duration"))
+        grupos = {n: REGRAS.classificar([f"Teva ITBR Tesouro IPCA {n} Anos"], hoje=HOJE).estrategia for n in (2, 3, 5, 10)}
+        self.assertEqual(grupos, {2: "IPCA+ curto (até 5 anos)", 3: "IPCA+ curto (até 5 anos)", 5: "IPCA+ vários prazos",
+                                  10: "IPCA+ longo (acima de 5 anos)"})
+        self.assertEqual(prazo_do_indice(para_regra("Teva Tesouro IPCA 0 a 4 Anos"), HOJE).tipo, "faixa")  # NTNS11
 
 
 class RedesDeSeguranca(unittest.TestCase):

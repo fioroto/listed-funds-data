@@ -57,11 +57,11 @@ ETF que vende opções sobre um ativo (renda com opções) fica no fator desse a
 |---|---|---|
 | Faixa: vencimentos até N anos | IMA-B 5, IMA-B 5+, "0 a 4 anos", DAP 5, "ultralongo" | até 5 anos, curto; acima, longo: o corte do IMA-B 5 e do IMA-B 5+ da ANBIMA (`[prazo] limite_anos = 5`) |
 | Vencimento único | NTN-B 2035, IDEX B30 a B60, TD2035 a TD2060 | IPCA+ vencimento único, que não muda com o tempo |
-| Duration-alvo | B3 Tesouro IPCA Prazo 2, 5 e 10 Anos (NB0211, NB0511, NB1011) | duration até 3 anos, curto; de 8 anos em diante, longo; entre os dois, vários prazos (`duration_curto_ate = 3`, `duration_longo_desde = 8`) |
+| Duration-alvo | B3 Tesouro IPCA Prazo 2, 5 e 10 Anos (NB0211, NB0511, NB1011); Teva ITBR Tesouro IPCA 2, 3, 5 e 10 Anos (GPCA11, 03BK11, WEJR11, 10BK11) | duration até 3 anos, curto; de 8 anos em diante, longo; entre os dois, vários prazos (`duration_curto_ate = 3`, `duration_longo_desde = 8`) |
 
 - Sem prazo no nome (IMA-B, IRF-M, carteiras de vários vencimentos), a estratégia é "vários prazos".
 - **Vencimento único.** A NTN-B 2030 era longa em 02/01/2024 e é curta em 08/12/2026: pelo prazo, o ETF mudaria de grupo sozinho. ETF1 ("Target Maturity") e Marcelo Fayh ("Inflação – Único") separam os mesmos 9 ETFs.
-- **Duration-alvo.** No índice "Prazo N Anos", N é a duration, não o vencimento máximo. Como a NTN-B paga cupom, a duration é menor que o prazo: com cupom de 6% ao ano e taxa real de 7%, a NTN-B de 5 anos tem duration de 4,4 anos; a de 10 anos, 7,6; a de 20 anos, 11,5. Duration de 5 anos só se monta misturando vencimentos curtos e longos, como no IMA-B. ETF1 e Fayh agrupam igual: duration 2 em curto, 5 em todos os prazos e 10 em longo.
+- **Duration-alvo.** No índice "Prazo N Anos" da B3 e no "Teva ITBR Tesouro IPCA N Anos" (regulamentos do 03BK11, do WEJR11 e do 10BK11: "duration da carteira constante em N anos"), N é a duration, não o vencimento máximo. Como a NTN-B paga cupom, a duration é menor que o prazo: com cupom de 6% ao ano e taxa real de 7%, a NTN-B de 5 anos tem duration de 4,4 anos; a de 10 anos, 7,6; a de 20 anos, 11,5. Duration de 5 anos só se monta misturando vencimentos curtos e longos, como no IMA-B. ETF1 e Fayh agrupam igual: duration 2 em curto, 5 em todos os prazos e 10 em longo.
 - Na renda fixa prefixada não há grupo de vencimento único: os ETFs de futuro de DI com vencimento-alvo (XF3311, XF3711) rolam a posição quando se aproximam do alvo e seguem pelo prazo em anos. O XF3311 (2033) é longo em 08/12/2026 e passa a curto em 2028.
 
 **Foco Geográfico.** Onde está o ativo-objeto. Cripto, ouro e prata são Global; o futuro de dólar é EUA; os futuros agrícolas da B3 são Brasil.
@@ -168,7 +168,7 @@ Os 252 ETFs da rodada de 08/12/2026, por fator e estratégia. Os 13 fundos lista
 | FBOV11, FDIV11, FMUN11, FSPY11, GOAT11, DINF11 | Alternativo · Multiativo | ação e renda fixa na mesma carteira: a ação pesa 20% do capital, mas oscila várias vezes mais que a renda fixa | o fator da renda fixa |
 | CDIB11, POSB11, LFTB11, AUPO11, LIQB11, GPOS11, LTBX11 | Pós-fixado · Tesouro Selic com IPCA+ | a maior parte é LFT; a parcela de NTN-B longa leva o prazo-alvo para perto de 2 anos (CDIB11 800 dias, POSB11 785, LFTB11 760, LIQB11 750, GPOS11 885) e traz uma oscilação que o Tesouro Selic puro não tem. O LTBX11 tem 92% em LFT e 8% em NTN-B com vencimento a partir de 12,5 anos (XP Asset) | Inflação |
 | SFIX11 | Inflação · IPCA+ curto (até 5 anos) | 95,46% em NTN-B de até 5 anos, prazo-alvo de 760 dias (regulamento). ETF1 e Fayh o põem em todos os prazos | IPCA+ vários prazos |
-| NB0511, WEJR11 | Inflação · IPCA+ vários prazos | duration constante de 5 anos (índice B3 Tesouro IPCA Prazo 5 Anos; regulamento do WEJR11): mistura NTN-B curta e longa. Os sites se dividem: ETF1 e Fayh põem o NB0511 em todos os prazos e o WEJR11 em curto | IPCA+ curto |
+| NB0511, WEJR11 | Inflação · IPCA+ vários prazos | duration constante de 5 anos (índices B3 Tesouro IPCA Prazo 5 Anos e Teva ITBR Tesouro IPCA 5 Anos Total): mistura NTN-B curta e longa. Os sites se dividem: ETF1 e Fayh põem o NB0511 em todos os prazos e o WEJR11 em curto | IPCA+ curto |
 | XB3011 | Inflação · IPCA+ vencimento único | NTN-B 2030: pelo prazo seria curto hoje e era longo em 2024; o grupo próprio não muda com o tempo | IPCA+ curto |
 | GENB11 | Renda Variável Global · Tecnologia | S&P/B3 Ingenius: BDRs de empresas inovadoras listadas na NYSE e na Nasdaq. O BDR negocia na B3, mas a cota segue as ações americanas e o dólar. ETFs Brasil e Fayh o põem em ações internacionais | Renda Variável Brasil |
 | AMAB11 | Inflação · Crédito privado IPCA | bonds e debêntures de emissores da Amazônia, com NTN-B ultralonga para fechar o prazo médio de 760 dias (regulamento, documento 203095). O regulamento não diz o indexador das debêntures | Pós-fixado, se forem em CDI |
@@ -233,7 +233,7 @@ foco = "Brasil"
 - `curto`, `longo` e `unico` só valem com `estrategia`, que fica para o índice sem prazo no nome.
 - `unico` recebe o ETF de um vencimento só (ano de vencimento ou IDEX Bnn). Em regra sem `unico`, como a do prefixado, esse ETF vai para curto ou longo pelos anos que faltam.
 - O programa não carrega as regras se houver fator fora dos sete, a mesma estratégia em dois fatores, `curto`, `longo` ou `unico` sem `estrategia`, regra sem fator nem estratégia, ou `duration_curto_ate` maior ou igual a `duration_longo_desde`.
-- Depois de mudar, rode `python -m unittest discover -s tests`: [`tests/test_regras.py`](../tests/test_regras.py) confere 80 ETFs reais, um ou mais por estratégia, e todos os nomes ambíguos acima.
+- Depois de mudar, rode `python -m unittest discover -s tests`: [`tests/test_regras.py`](../tests/test_regras.py) confere 81 ETFs reais, um ou mais por estratégia, e todos os nomes ambíguos acima.
 
 ## Fontes
 

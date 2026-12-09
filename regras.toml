@@ -79,7 +79,7 @@ validado = false
 # escrito MAIS ("S&P 500" vira "S P 500"; "IMA-B 5+" vira "IMA B 5 MAIS"). "tipo_b3", "tipo_anbima"
 # e "categoria_b3" comparam por igualdade. O prazo sai de "N anos", "0 a 4 anos", ano de
 # vencimento (NTN-B 2035), IDEX Bnn (NTN-B 20nn), DAP n, IMA-B 5, IMA-B 5+, "ultralongo" e
-# "Prazo N Anos" (duration-alvo).
+# "Prazo N Anos" e "ITBR Tesouro IPCA N Anos" (duration-alvo).
 # A ordem importa: em 08/12/2026, 51 dos 252 ETFs casavam com regras de mais de um grupo.
 # Multiativo antes de tudo (o nome tem acao e Tesouro); renda com opcoes antes do ativo-objeto
 # ("NASDAQ-100 NEOS HIGH INCOME"); estrategias de cripto antes de bitcoin e de ouro
@@ -94,7 +94,8 @@ opcoes = ["Pós-fixado", "Prefixado", "Inflação", "Renda Variável Brasil", "R
 
 [prazo]
 limite_anos = 5   # ate 5 anos e curto, acima e longo: o corte do IMA-B 5 e do IMA-B 5+ da ANBIMA
-# Indice de duration-alvo ("B3 Tesouro IPCA Prazo N Anos"): N e a duration, nao o vencimento maximo.
+# Indice de duration-alvo ("B3 Tesouro IPCA Prazo N Anos", "Teva ITBR Tesouro IPCA N Anos"): N e a
+# duration, nao o vencimento maximo.
 # Com cupom, a NTN-B tem duration menor que o prazo. Calculo com cupom de 6% ao ano e taxa real de
 # 7%: duration de 2,4 anos com 2,5 de prazo, 4,4 com 5, 7,6 com 10 e 11,5 com 20. Duration de ate 3
 # anos so se monta com vencimentos curtos; de 8 em diante, so com longos; no meio a carteira mistura

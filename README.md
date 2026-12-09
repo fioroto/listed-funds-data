@@ -66,19 +66,19 @@ Em `saidas/`, a cada execução:
 | Ativos no universo | 252 | 239 negociados + 13 listados depois de 11/11/2026 |
 | Ligados ao cadastro da CVM | 252 | [CVM, registro_fundo_classe](https://dados.cvm.gov.br/dataset/fi-cad) de 08/12/2026 |
 | Encontrados na ANBIMA | 237 | [ANBIMA, API de Fundos v2](https://developers.anbima.com.br/pt/swagger-de-fundos-v2-rcvm-175/) em 08/12/2026 |
-| Novos cadastros (sem impedimento) | 234 | execução de 08/12/2026, sem base interna e sem a leitura por LLM (a chave da API não estava preenchida): 206 no arquivo principal e 28 no arquivo XP |
+| Novos cadastros (sem impedimento) | 234 | execução de 08/12/2026, refeita em 09/12/2026 com as leituras de regulamento desse dia e sem base interna: 206 no arquivo principal e 28 no arquivo XP |
 | Impedidos | 18 | idem |
 | Fundos XP (gestora XP Allocation) | 33 | idem: 28 novos e 5 impedidos |
 
 | Campo | De onde veio, nos 252 ativos de 08/12/2026 |
 |---|---|
-| Taxa Global | ANBIMA 165 · regulamento 71 · sem taxa 16 |
-| Benchmark | regulamento (leituras em cache) 180 · CVM 1 · sem benchmark 71 |
+| Taxa Global | ANBIMA 165 · regulamento 82 · sem taxa 5 (todas escalonadas) |
+| Benchmark | regulamento (leituras em cache) 252 |
 
-Impedimentos de 08/12/2026, em ativos (um ativo pode ter mais de um): fora da ANBIMA, 15; sem ISIN (listado depois do arquivo de instrumentos), 13. Taxa e benchmark ausentes não impedem mais o ETF (ver Taxa e benchmark que faltam): dos 234 novos cadastros, 6 saem sem taxa e 58 sem benchmark, com a célula em amarelo.
+Impedimentos de 08/12/2026, em ativos (um ativo pode ter mais de um): fora da ANBIMA, 15; sem ISIN (listado depois do arquivo de instrumentos), 13. Taxa e benchmark ausentes não impedem mais o ETF (ver Taxa e benchmark que faltam): dos 234 novos cadastros, 5 saem sem taxa (NBIT11, PFJR11, PHIP11, WEJR11 e BOVX11, com taxa por faixa de patrimônio) e nenhum sem benchmark.
 
 - Os 15 fora da ANBIMA foram procurados em 08/12/2026 nas listas de ETF, FIF, FII, FIDC, FIP, FIAGRO e OFFSHORE da API: não estão em nenhuma. Doze deles são fundos listados de outubro de 2026 para cá.
-- Na fila da leitura do regulamento por LLM (abaixo) ficam os 71 sem benchmark e 12 regulamentos para a taxa (sem taxa na ANBIMA e sem leitura, ou com regulamento mais novo que o lido). A leitura está ligada em `config.toml` e espera a chave em `credenciais.toml`.
+- Em 09/12/2026, os regulamentos que estavam na fila da leitura por LLM foram lidos nesta máquina pelo Claude Code (Claude Opus 5.5, pela assinatura, sem a API), com a mesma pergunta e a mesma conferência do programa. Foram 81 de índice (os 71 sem benchmark, o B-Index com "Não se aplica" na CVM e 9 com regulamento mais novo que o lido) e 12 de taxa, e todos acharam o valor. `lido_por` registra quem leu. Como todas acharam o valor, a API só relê esses fundos quando sair regulamento mais novo.
 - A B3 não publica o arquivo de instrumentos final desde 11/11/2026 (o de 12/11 está parcial). Fundo listado depois sai impedido por "Sem ISIN" até a B3 publicar.
 
 ## Como funciona
@@ -155,7 +155,7 @@ Descrição IR e Descrição IOF nascem com 3 textos iniciais em `regras.toml`, 
 - **Índice**: aceito só se o trecho estiver, letra por letra, na página citada e o nome do índice estiver no trecho.
 - **Taxa**: a resposta traz a Global, a máxima, as parcelas (administração, gestão, custódia), se é escalonada e os trechos. Cada trecho precisa estar no regulamento e cada percentual dele, escrito igual, na página. A Global precisa ser um percentual dos trechos ou a soma de 2 ou mais parcelas conferidas; a máxima, um percentual dos trechos ou a soma de 2 ou 3 deles. Parcela ou máxima que não confere sai da leitura, com nota; Global que não confere recusa a leitura. Regulamento que só fixa a máxima fica como "não consta".
 - **Correção**: uma rodada, com o motivo da recusa; valor não validado nunca entra no cadastro.
-- **Cache**: `leituras/indice.csv` e `leituras/taxa.csv`. A leitura é refeita quando a fonte mostra regulamento com vigência posterior, ou quando a leitura sem valor é de outro modelo. O índice nasce com 189 leituras e a taxa com 251, ambas do `etf-monitor` (29/09/2026 a 08/10/2026), conferidas no texto dos PDFs: na taxa, 242 com valor (54 com as parcelas, 138 com a máxima, 7 escalonadas), 9 sem a taxa efetiva e 1 recusada (BLFT11).
+- **Cache**: `leituras/indice.csv` e `leituras/taxa.csv`. A leitura é refeita quando a fonte mostra regulamento com vigência posterior, ou quando a leitura sem valor é de outro modelo. O índice nasce com 189 leituras e a taxa com 251, ambas do `etf-monitor` (29/09/2026 a 08/10/2026), conferidas no texto dos PDFs: na taxa, 242 com valor (54 com as parcelas, 138 com a máxima, 7 escalonadas), 9 sem a taxa efetiva e 1 recusada (BLFT11). Em 09/12/2026 entraram 81 leituras de índice e 12 de taxa feitas pelo Claude Code (ver Resultado medido).
 - **Falhas**: HTTP 429, 5xx e 529 (API sobrecarregada) são repetidos; recusa do modelo, resposta cortada no limite de tokens e erro da API contam como falha, não entram no cache e são tentados de novo na próxima execução. Três falhas seguidas param a leitura da execução. A mensagem de erro traz o motivo que a API devolve, sem a chave.
 - **Uso**: a aba Resumo mostra, por assunto, o que foi lido e, para a execução, chamadas e tokens de entrada e de saída.
 
@@ -181,7 +181,7 @@ FII, FIAgro, FI-Infra, FIP e FIDC estão pré-configurados em `config.toml` com 
 python -m unittest discover -s tests -v
 ```
 
-Rodam sem rede, com amostras no formato real das fontes: 125 testes em 09/12/2026, para o filtro da B3, a rede, o cliente do LLM (os três formatos, recusa, resposta cortada, modelo de reserva, erro sem a chave), a conferência e a decisão da taxa e do índice, o cache de leituras e as regras de fator de risco e estratégia (conferidas em 80 ETFs reais).
+Rodam sem rede, com amostras no formato real das fontes: 126 testes em 09/12/2026, para o filtro da B3, a rede, o cliente do LLM (os três formatos, recusa, resposta cortada, modelo de reserva, erro sem a chave), a conferência e a decisão da taxa e do índice, o cache de leituras e as regras de fator de risco e estratégia (conferidas em 81 ETFs reais).
 
 ## Estrutura
 
@@ -203,4 +203,6 @@ Rodam sem rede, com amostras no formato real das fontes: 125 testes em 09/12/202
 - Código Anbima e Código CVM do bloco de classe ou subclasse são os da subclasse. Sem subclasse, ficam vazios e não geram aviso; o Código Anbima da classe segue no bloco da classe. Em 08/12/2026 nenhum ETF tinha subclasse (nenhuma das 280 classes de fundo de índice no cadastro da CVM), então as duas colunas saem vazias.
 - Taxa de Administração, de Gestão e de Custódia só saem quando o regulamento as fixa em separado (54 de 252 regulamentos lidos): a ANBIMA só publica a taxa Global.
 - A API de fundos listados da B3 não é oficial; a lista fica em cache por 7 dias.
+- A pergunta ao LLM leva a página 1 e as páginas com mais palavras-âncora. Na leitura de 09/12/2026, em 11 de 93 regulamentos a página certa ficou de fora: a que define o índice em ARGE11, AUVP11, BEST11, CORN11, GPUS11, PEVC11, PHIP11, PRNX e SPVT11, e a da custódia em BDEV e BLFT11. Só com a pergunta, esses sairiam "não consta", "só no nome", sem o P2 ou sem a custódia. A conferência aceita trecho de qualquer página do regulamento, e as leituras gravadas usam a página certa.
+- O percentual que a extração do PDF parte com espaço ("0,0 3%" no BLFT11) não é reconhecido na conferência da taxa.
 - Os ramos de várias classes e de subclasse só se validam com dado real quando FII, FIP ou FIDC forem ligados: todo ETF tem uma classe e nenhuma subclasse.
