@@ -1,0 +1,4 @@
+# Rede, TOML, CSV e ZIP usam so a biblioteca padrao do Python (3.11 ou mais novo).
+openpyxl>=3.1
+# So e importado quando a leitura do regulamento por LLM esta ligada.
+pypdf>=4.0

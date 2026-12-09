@@ -1,0 +1,504 @@
+# Regras da casa: o que nao vem pronto de nenhuma fonte. Edite aqui, sem mexer no codigo.
+# Toda mudanca de regra aparece na aba Atualizacoes com a fonte "regra".
+
+# --- Fundos XP: saem em arquivo separado ---------------------------------------------------------
+# Um fundo e XP quando o administrador ou a gestora tem a raiz de CNPJ abaixo OU nome que casa
+# com um dos padroes. Raizes medidas no cadastro da CVM de 07/10/2026 (fundos nao cancelados):
+#   02332886 XP Investimentos CCTVM (1.096 como administrador)   05389174 XP Servicos Financeiros DTVM (237)
+#   15289957 XP Advisory (380)      16789525 XP Vista Asset (226)     37918829 XP Allocation (219)
+#   29408732 XP Vida e Previdencia (114)   07625200 XP Gestao de Recursos (49)
+#   36445381 XP PE (3)              19395898 XP Sports (2)
+# Empresa do grupo sem "XP" no nome so entra se a raiz for acrescentada aqui.
+[xp]
+padroes_nome = ['^XP\b']
+raizes_cnpj = ["02332886", "05389174", "15289957", "16789525", "37918829",
+               "29408732", "07625200", "36445381", "19395898"]
+
+# --- Tipo de gestao -------------------------------------------------------------------------------
+# O padrao vem do produto (ETF: Passiva). Vira "Ativa" quando o tipo ANBIMA ou o nome casa aqui.
+[gestao]
+ativa = 'GESTAO ATIVA|INDICE ATIVO|\bATIV[OA]\b'
+
+# --- Publico alvo, quando a CVM nao informa (254 de 255 ETFs em 07/10/2026) -----------------------
+# Tipo de investidor da ANBIMA = publico alvo no vocabulario da CVM.
+[publico_alvo]
+"Geral" = "Público Geral"
+"Qualificado" = "Qualificado"
+"Profissional" = "Profissional"
+
+# --- Sufixo CVM, quando a ANBIMA nao tem a classe: termos procurados na razao social -------------
+[sufixos]
+termos = ["Crédito Privado", "Investimento no Exterior", "Longo Prazo"]
+
+# --- Tributacao -----------------------------------------------------------------------------------
+# "tipo" vem da ANBIMA (tributacao_perseguida). Quando ela diz "Outros", "Indefinido" ou
+# "Nao Aplicavel" (51 de 235 ETFs em 07/10/2026), vale a linha do produto com o mesmo tipo_anbima.
+# As descricoes saem da linha do produto com o mesmo "tipo".
+# validado = false: texto inicial, a conferir por voce; o relatorio avisa enquanto houver algum.
+
+[[tributacao]]
+produto = "ETF"
+tipo_anbima = "ETF Renda Variável"
+tipo = "Alíquota de 15%"
+ir = "15% sobre o ganho de capital na venda da cota, apurado e recolhido pelo investidor; sem come-cotas"
+iof = "Não incide"
+validado = false
+
+[[tributacao]]
+produto = "ETF"
+tipo_anbima = "ETF Renda Fixa"
+tipo = "Longo Prazo"
+ir = "Retido na fonte sobre o ganho, pelo prazo médio da carteira: 25% até 180 dias, 20% de 181 a 720 dias, 15% acima de 720 dias (Lei 13.043/2014, art. 2º); sem come-cotas"
+iof = "Alíquota zero"
+validado = false
+
+[[tributacao]]
+produto = "ETF"
+tipo = "Curto Prazo"
+ir = "Retido na fonte sobre o ganho, pelo prazo médio da carteira: 25% até 180 dias, 20% de 181 a 720 dias, 15% acima de 720 dias (Lei 13.043/2014, art. 2º); sem come-cotas"
+iof = "Alíquota zero"
+validado = false
+
+# --- Fator de risco (Classificacao Patrimonial), estrategia e foco geografico --------------------
+# O racional completo, com o catalogo de estrategias e os casos de fronteira, esta em
+# docs/racional-classificacao.md. Em resumo:
+# - Fator de risco = o que move a cota em reais. Renda fixa no Brasil pelo indexador da maior parte
+#   da carteira (CDI/Selic, prefixado, IPCA); acoes pelo pais das empresas, com ou sem hedge
+#   cambial; renda fixa no exterior a parte; cripto, commodities, moedas, multiativo e retorno
+#   absoluto em Alternativo.
+# - Estrategia = grupo de pares: ETFs da mesma estrategia sao trocaveis entre si e se comparam por
+#   taxa, liquidez e tamanho. Cada estrategia pertence a um fator so (o programa recusa a mesma
+#   estrategia com dois fatores).
+# - Na renda fixa no Brasil o prazo do indice separa "curto" (ate [prazo] limite_anos) e "longo";
+#   sem prazo no nome (IMA-B, IRF-M, carteiras de varios vencimentos) vale "estrategia". O ETF de
+#   um vencimento so vai para "unico" quando a regra tem esse grupo; o de duration-alvo usa os
+#   cortes de duration de [prazo].
+#
+# Avaliadas em ordem; vale a primeira que casar. "padrao" e uma expressao regular sobre benchmark,
+# razao social, nome comercial e nome de pregao, em maiusculas, sem acento e sem pontuacao, com "+"
+# escrito MAIS ("S&P 500" vira "S P 500"; "IMA-B 5+" vira "IMA B 5 MAIS"). "tipo_b3", "tipo_anbima"
+# e "categoria_b3" comparam por igualdade. O prazo sai de "N anos", "0 a 4 anos", ano de
+# vencimento (NTN-B 2035), IDEX Bnn (NTN-B 20nn), DAP n, IMA-B 5, IMA-B 5+, "ultralongo" e
+# "Prazo N Anos" (duration-alvo).
+# A ordem importa: em 08/12/2026, 51 dos 252 ETFs casavam com regras de mais de um grupo.
+# Multiativo antes de tudo (o nome tem acao e Tesouro); renda com opcoes antes do ativo-objeto
+# ("NASDAQ-100 NEOS HIGH INCOME"); estrategias de cripto antes de bitcoin e de ouro
+# ("GOLD & BITCOIN"); com hedge antes de sem hedge; renda fixa antes de acoes ("IDEX CDI CORE ESG");
+# acoes no exterior antes das do Brasil ("S&P SMALLCAP 600"); no Brasil, dividendos antes de fatores
+# e fatores antes do Ibovespa ("IBOV SMART DIVIDENDOS"), setoriais antes de ESG
+# ("INFRAESTRUTURA ESG"). Todos os 252 saem com fator; grupos e contagens estao no racional.
+
+[fatores]
+opcoes = ["Pós-fixado", "Prefixado", "Inflação", "Renda Variável Brasil", "Renda Variável Global",
+          "Renda Fixa Global", "Alternativo"]
+
+[prazo]
+limite_anos = 5   # ate 5 anos e curto, acima e longo: o corte do IMA-B 5 e do IMA-B 5+ da ANBIMA
+# Indice de duration-alvo ("B3 Tesouro IPCA Prazo N Anos"): N e a duration, nao o vencimento maximo.
+# Com cupom, a NTN-B tem duration menor que o prazo. Calculo com cupom de 6% ao ano e taxa real de
+# 7%: duration de 2,4 anos com 2,5 de prazo, 4,4 com 5, 7,6 com 10 e 11,5 com 20. Duration de ate 3
+# anos so se monta com vencimentos curtos; de 8 em diante, so com longos; no meio a carteira mistura
+# os dois, como o IMA-B, e fica em "varios prazos". ETF1 e Marcelo Fayh (lidos em 09/12/2026)
+# agrupam igual: duration 2 em curto, 5 em todos os prazos e 10 em longo.
+duration_curto_ate = 3
+duration_longo_desde = 8
+
+# Fundos imobiliarios: o ETF de FII e acao listada no Brasil (tipo ANBIMA "ETF Renda Variavel").
+[[estrategia]]
+tipo_b3 = "ETF-FII"
+fator = "Renda Variável Brasil"
+estrategia = "Fundos imobiliários"
+foco = "Brasil"
+
+[[estrategia]]
+padrao = '\bIFIX\b|\bEQUITY REITS\b'
+fator = "Renda Variável Brasil"
+estrategia = "Fundos imobiliários"
+foco = "Brasil"
+
+# Multiativo: acao e renda fixa na mesma carteira (os 20/80 da Galapagos e da It Now, o hibrido de
+# infraestrutura). Nenhum fator domina: a acao pesa 20% do capital e oscila varias vezes mais que a
+# renda fixa.
+[[estrategia]]
+padrao = '\b20 80\b|\bHIBRIDO\b|\bBLEND INDEX\b'
+fator = "Alternativo"
+estrategia = "Multiativo"
+foco = "Brasil"
+
+# Renda com opcoes (familia NEOS): venda de opcoes sobre um ativo-objeto. Fica no fator do
+# ativo-objeto, em grupo proprio: o ganho tem teto e nao se troca pelo ativo puro.
+[[estrategia]]
+padrao = '^(?=.*\b(NEOS|HIGH INCOME|COVERED CALL)\b)(?=.*\b(BITCOIN|ETHEREUM|CRYPTO)\b)'
+fator = "Alternativo"
+estrategia = "Cripto com renda de opções"
+foco = "Global"
+
+[[estrategia]]
+padrao = '^(?=.*\b(NEOS|HIGH INCOME|COVERED CALL)\b)(?=.*\b(GOLD|OURO)\b)'
+fator = "Alternativo"
+estrategia = "Ouro com renda de opções"
+foco = "Global"
+
+[[estrategia]]
+padrao = '^(?=.*\b(NEOS|HIGH INCOME|COVERED CALL)\b)(?=.*\bT BILL\b)'
+fator = "Renda Fixa Global"
+estrategia = "T-bills com renda de opções"
+foco = "EUA"
+
+[[estrategia]]
+padrao = '^(?=.*\b(NEOS|HIGH INCOME|COVERED CALL)\b)(?=.*\bCDI\b)'
+fator = "Pós-fixado"
+estrategia = "CDI com renda de opções"
+foco = "Brasil"
+
+[[estrategia]]
+padrao = '^(?=.*\b(NEOS|HIGH INCOME|COVERED CALL)\b)(?=.*\bINTERNATIONAL\b)'
+fator = "Renda Variável Global"
+estrategia = "Ações com renda de opções"
+foco = "Global ex-EUA"
+
+[[estrategia]]
+padrao = '\bNEOS\b|\bHIGH INCOME\b|\bCOVERED CALL\b'
+fator = "Renda Variável Global"
+estrategia = "Ações com renda de opções"
+foco = "EUA"
+
+# Cripto: uma moeda por grupo (um ETF de Solana nao substitui um de XRP); cestas, temas e
+# estrategias a parte.
+[[estrategia]]
+padrao = '\bBITCOIN TREASURY\b|\bFEAR ARBITRAGE\b|\bRISK PARITY\b|\bHASHDEX MOMENTUM\b|\bGOLD BITCOIN\b|\bBITCOIN AND GOLD\b'
+fator = "Alternativo"
+estrategia = "Cripto com estratégia"
+foco = "Global"
+
+[[estrategia]]
+padrao = '\bDEFI\b|\bSMART CONT|\bWEB ?3\b|\bMETAVERSE\b'
+fator = "Alternativo"
+estrategia = "Cripto temáticos"
+foco = "Global"
+
+[[estrategia]]
+padrao = '\bCRYPTO\b|\bCRIPTOMOEDAS\b|\bCRIPTOATIVOS\b'
+fator = "Alternativo"
+estrategia = "Cesta de cripto"
+foco = "Global"
+
+[[estrategia]]
+padrao = '\bETHER'
+fator = "Alternativo"
+estrategia = "Ethereum"
+foco = "Global"
+
+[[estrategia]]
+padrao = '\bSOLANA\b'
+fator = "Alternativo"
+estrategia = "Solana"
+foco = "Global"
+
+[[estrategia]]
+padrao = '\bXRP\b'
+fator = "Alternativo"
+estrategia = "XRP"
+foco = "Global"
+
+[[estrategia]]
+padrao = '\bHYPERLIQUID\b'
+fator = "Alternativo"
+estrategia = "Hyperliquid"
+foco = "Global"
+
+[[estrategia]]
+padrao = '\bBITCOIN\b|\bBTC\b|\bBIT REF\b'
+fator = "Alternativo"
+estrategia = "Bitcoin"
+foco = "Global"
+
+# Retorno absoluto: comprado e vendido em acoes, sem exposicao liquida ao mercado.
+[[estrategia]]
+padrao = '\bMARKET NEUTRAL\b|\bLONG SHORT\b'
+fator = "Alternativo"
+estrategia = "Retorno absoluto"
+foco = "Brasil"
+
+# Commodities e moedas. O ETF de dolar e o de real ficam separados: sao apostas opostas.
+[[estrategia]]
+padrao = '\bOURO\b|\bGOLD\b'
+fator = "Alternativo"
+estrategia = "Ouro"
+foco = "Global"
+
+[[estrategia]]
+padrao = '\bPRATA\b|\bSILVER\b'
+fator = "Alternativo"
+estrategia = "Prata"
+foco = "Global"
+
+[[estrategia]]
+padrao = '\bBOI GORDO\b|\bMILHO\b'
+fator = "Alternativo"
+estrategia = "Commodities agrícolas"
+foco = "Brasil"
+
+[[estrategia]]
+padrao = '\bLONG REAL\b'
+fator = "Alternativo"
+estrategia = "Real contra o dólar"
+foco = "Brasil"
+
+[[estrategia]]
+padrao = '\bDOLAR\b|\bCAMBIAL\b|\bBRL USD\b'
+fator = "Alternativo"
+estrategia = "Dólar"
+foco = "EUA"
+
+# Renda fixa no exterior. O hedge cambial separa grupos: sem hedge, o dolar oscila mais que o
+# titulo. T10R11: futuro de T-note de 10 anos em reais com ajuste "quanto", sem exposicao cambial
+# no principal (regulamento, item 4.2.1).
+[[estrategia]]
+padrao = '\bTESOURO AMERICANO \d+ ANOS BRL\b|^(?=.*\bTREASURY\b)(?=.*\bQUANTO\b)'
+fator = "Renda Fixa Global"
+estrategia = "Tesouro americano com hedge cambial"
+foco = "EUA"
+
+[[estrategia]]
+padrao = '^(?=.*\b(IBOXX|HIGH YIELD|INVESTMENT GRADE|LEVERAGED LOAN|CLO)\b)(?=.*\bHEDGE)'
+fator = "Renda Fixa Global"
+estrategia = "Crédito global com hedge cambial"
+foco = "EUA"
+
+[[estrategia]]
+padrao = '\bIBOXX\b|\bHIGH YIELD\b|\bINVESTMENT GRADE\b|\bLEVERAGED LOAN\b|\bCLO\b'
+fator = "Renda Fixa Global"
+estrategia = "Crédito global"
+foco = "EUA"
+
+[[estrategia]]
+padrao = '^(?=.*\bAGGREGATE\b)(?=.*\bEX USD\b)|\bGLOBAL BONDS?\b'
+fator = "Renda Fixa Global"
+estrategia = "Renda fixa agregada"
+foco = "Global ex-EUA"
+
+[[estrategia]]
+padrao = '\bAGGREGATE\b|\bUS BONDS?\b|\bUS TREASUR'
+fator = "Renda Fixa Global"
+estrategia = "Renda fixa agregada"
+foco = "EUA"
+
+# Renda fixa no Brasil: o indexador da maior parte da carteira da o fator.
+# AMAB11: bonds e debentures de emissores da Amazonia, com NTN-B ultralonga para fechar o prazo
+# medio de 760 dias (regulamento vigente na CVM, documento 203095). O regulamento nao diz o
+# indexador das debentures: IPCA pela NTN-B e por ser o usual em debenture de infraestrutura.
+[[estrategia]]
+padrao = '\bAMAZONIA BONDS\b|\bAMAZONIA PARA TODOS\b'
+fator = "Inflação"
+estrategia = "Crédito privado IPCA"
+foco = "Brasil"
+
+[[estrategia]]
+padrao = '\bINCENTIVAD|\bIDA IPCA\b|\bIDEX INFRA\b|\bDEBENTURES? IPCA\b'
+fator = "Inflação"
+estrategia = "Crédito privado IPCA"
+foco = "Brasil"
+
+# LFT com uma parcela de NTN-B e prazo-alvo de cerca de 2 anos (CDIB11 800 dias, POSB11 785, LFTB11
+# 760, AUPO11 "parcela menor" em NTN-B longa). A maior parte do capital e Selic; a NTN-B traz uma
+# oscilacao que o Tesouro Selic puro nao tem, por isso grupo a parte. Os "Selic Target" e o "Selic
+# Inteligente" da Teva sao a mesma carteira: LTBX11 tem 92% em LFT e 8% em NTN-B com vencimento a
+# partir de 12,5 anos (site da XP Asset, lido em 09/12/2026); LIQB11 e GPOS11 tem LFT e NTN-B longa
+# com prazo medio de 750 e 885 dias (ETFs Brasil, lido em 09/12/2026). A razao social do LIQB11 nao
+# tem "Selic": "TEVA ITBR TARGET 750".
+[[estrategia]]
+padrao = '\bSELIC IPCA\b|\bITBR LIQUIDEZ\b|\bBRAZIL TREASURY \d+ DAY\b|\bSELIC TARGET\b|\bITBR TARGET \d+\b|\bSELIC INTELIGENTE\b'
+fator = "Pós-fixado"
+estrategia = "Tesouro Selic com IPCA+"
+foco = "Brasil"
+
+[[estrategia]]
+padrao = '\bDEBENTURE|\bLETRAS? FINANCEIRAS?\b|\bLFIN\b|\bILFA\b|\bIDEX CDI\b|\bCDI MARGEM\b|\bMARGEM DEBENTURES\b'
+fator = "Pós-fixado"
+estrategia = "Crédito privado DI"
+foco = "Brasil"
+
+[[estrategia]]
+padrao = '\bSELIC\b|\bLFT\b'
+fator = "Pós-fixado"
+estrategia = "Tesouro Selic"
+foco = "Brasil"
+
+# SFIX11: 95,46% em NTN-B de ate 5 anos e 4,54% acima, prazo-alvo de 760 dias (regulamento).
+[[estrategia]]
+padrao = '\bIPCA 95 5\b'
+fator = "Inflação"
+estrategia = "IPCA+ curto (até 5 anos)"
+foco = "Brasil"
+
+[[estrategia]]
+padrao = '\bIRF ?M\b|\bIRFM\b|\bPRE ?FIXADO\b|\bPRE\b|\bLTN\b|\bNTN ?F\b|\bTAXAS? DE JUROS\b'
+fator = "Prefixado"
+estrategia = "Prefixado vários prazos"
+curto = "Prefixado curto (até 5 anos)"
+longo = "Prefixado longo (acima de 5 anos)"
+foco = "Brasil"
+
+# NTN-B de um vencimento so (IDEX B30 a B60, TD2035 a TD2060, Tesouro IPCA 2035) em grupo proprio:
+# a duration encurta com o tempo e o par natural e o ETF do mesmo ano. ETF1 ("Target Maturity") e
+# Marcelo Fayh ("Inflacao - Unico"), lidos em 09/12/2026, separam os mesmos 9 ETFs.
+[[estrategia]]
+padrao = '\bIMA ?B|\bNTN ?B\b|\bIPCA\b|\bDAP ?\d|\bTD ?20\d\d\b|\bIDEX (NTN )?B ?\d\d\b'
+fator = "Inflação"
+estrategia = "IPCA+ vários prazos"
+curto = "IPCA+ curto (até 5 anos)"
+longo = "IPCA+ longo (acima de 5 anos)"
+unico = "IPCA+ vencimento único"
+foco = "Brasil"
+
+# Acoes no exterior. O hedge cambial separa grupos: sem hedge, o dolar faz parte do retorno.
+# S&P 500 e mercado total dos EUA ficam juntos (mesma exposicao a grandes empresas americanas);
+# o Nasdaq-100, mais concentrado em tecnologia, fica a parte.
+[[estrategia]]
+padrao = '^(?=.*\bS ?P ?500\b)(?=.*\b(QUANTO|HEDGED?)\b)'
+fator = "Renda Variável Global"
+estrategia = "Ações EUA com hedge cambial"
+foco = "EUA"
+
+[[estrategia]]
+padrao = '\bS ?P ?500\b|\bUS TOTAL MARKET\b'
+fator = "Renda Variável Global"
+estrategia = "Ações EUA"
+foco = "EUA"
+
+[[estrategia]]
+padrao = '\bNASDAQ 100\b'
+fator = "Renda Variável Global"
+estrategia = "Nasdaq-100"
+foco = "EUA"
+
+[[estrategia]]
+padrao = '\bHEALTHCARE\b|\bOIL\b|\bBUSINESS DEVELOPMENT\b|\bALTERNATIVE ASSET\b|\bBILLIONAIRES\b|\bGREEN REVENUES\b|\bREAL ESTATE\b|\bREAL STATE\b'
+fator = "Renda Variável Global"
+estrategia = "Setoriais e temáticos globais"
+foco = "EUA"
+
+[[estrategia]]
+padrao = '\bURANIUM\b|\bRARE EARTH\b|\bSTRATEGIC METALS\b'
+fator = "Renda Variável Global"
+estrategia = "Setoriais e temáticos globais"
+foco = "Global"
+
+[[estrategia]]
+padrao = '\bAI GLOBAL\b|\bVIDEO GAMING\b'
+fator = "Renda Variável Global"
+estrategia = "Tecnologia"
+foco = "Global"
+
+# S&P/B3 Ingenius (GENB11): BDRs de empresas inovadoras listadas na NYSE e na Nasdaq (S&P DJI). O
+# BDR negocia na B3, mas a cota segue as acoes americanas e o dolar.
+[[estrategia]]
+padrao = '\bTECHNOLOG|\bSEMICONDUCTOR|\bFANG\b|\bDIGITAL LIFESTYLE\b|\bMAGNIFICENT\b|\bINGENIUS\b'
+fator = "Renda Variável Global"
+estrategia = "Tecnologia"
+foco = "EUA"
+
+[[estrategia]]
+padrao = '\bSMALLCAP 600\b|\bS ?P SMALL ?CAP|\bRUSSELL 2000\b'
+fator = "Renda Variável Global"
+estrategia = "Small caps EUA"
+foco = "EUA"
+
+[[estrategia]]
+padrao = '^(?=.*\b(GLOBAL ALL CAP|ALL ?WORLD|ACWI|ALL COUNTRIES)\b)(?=.*\bHEDGED?\b)'
+fator = "Renda Variável Global"
+estrategia = "Ações globais com hedge cambial"
+foco = "Global"
+
+[[estrategia]]
+padrao = '\bEX US\b|\bEX USA\b'
+fator = "Renda Variável Global"
+estrategia = "Ações globais ex-EUA"
+foco = "Global ex-EUA"
+
+[[estrategia]]
+padrao = '\bGLOBAL ALL CAP\b|\bALL ?WORLD\b|\bALL COUNTRIES\b|\bGLOBAL EQUIT|\bACWI\b|\bWORLD LARGE\b'
+fator = "Renda Variável Global"
+estrategia = "Ações globais"
+foco = "Global"
+
+[[estrategia]]
+padrao = '\bEMERGING\b|\bEMERGENTES\b'
+fator = "Renda Variável Global"
+estrategia = "Emergentes"
+foco = "Emergentes"
+
+[[estrategia]]
+padrao = '\bCHINA\b|\bCHINEXT\b|\bCSI 300\b|\bA50\b'
+fator = "Renda Variável Global"
+estrategia = "China"
+foco = "China"
+
+[[estrategia]]
+padrao = '\bARGENTINA\b'
+fator = "Renda Variável Global"
+estrategia = "Argentina"
+foco = "Argentina"
+
+# Acoes no Brasil.
+[[estrategia]]
+padrao = '\bSMALL ?CAPS?\b|\bSMLL\b|\bMICRO ?CAPS?\b'
+fator = "Renda Variável Brasil"
+estrategia = "Small caps Brasil"
+foco = "Brasil"
+
+[[estrategia]]
+padrao = '\bDIVIDEND|\bIDIV\b'
+fator = "Renda Variável Brasil"
+estrategia = "Dividendos Brasil"
+foco = "Brasil"
+
+[[estrategia]]
+padrao = '\bSMART\b|\bLOW VOLATILITY\b|\bHIGH BETA\b|\bQUALITY\b|\bMOMENT|\bPESOS IGUAIS\b|\bEQUAL WEIGHT|\bFUNDAMENTOS\b|\bFATORES\b|\bMULTIFA|\bDEFENSIV|\bCICLIC|\bBESST\b|\bGIANT VALOR\b|\bSELECTOR\b'
+fator = "Renda Variável Brasil"
+estrategia = "Fatores Brasil"
+foco = "Brasil"
+
+[[estrategia]]
+padrao = '\bIFNC\b|\bIMAT\b|\bUTILIDADE PUBLICA\b|\bBANCOS\b|\bCOMMODITIES\b|\bIAGRO|\bSETORES\b|\bDOMESTIC EXPOSURE\b|\bGLOBAL EXPOSURE\b|\bESTATAIS\b|\bPRIVADAS\b|\bINFRAESTRUTURA\b'
+fator = "Renda Variável Brasil"
+estrategia = "Setoriais e temáticos Brasil"
+foco = "Brasil"
+
+[[estrategia]]
+padrao = '\bISE\b|\bIGCT\b|\bICO2\b|\bCARBONO\b|\bDIVERSIDADE\b|\bESG\b|\bMULHERES\b|\bSUSTENTAV|\bENERGIA LIMPA\b'
+fator = "Renda Variável Brasil"
+estrategia = "ESG Brasil"
+foco = "Brasil"
+
+[[estrategia]]
+padrao = '\bIBOVESPA\b|\bIBOV\b|\bBOVESPA\b'
+fator = "Renda Variável Brasil"
+estrategia = "Ibovespa"
+foco = "Brasil"
+
+[[estrategia]]
+padrao = '\bIBRX|\bINDICE BRASIL\b|\bPIBB\b|\bMSCI BRAZIL\b'
+fator = "Renda Variável Brasil"
+estrategia = "Brasil amplo"
+foco = "Brasil"
+
+# Redes de seguranca, depois de todas as expressoes: so o fator, sem estrategia nem foco. Os dois
+# vazios viram aviso ("Campos sem valor nas fontes") ate alguem escrever a regra do grupo.
+[[estrategia]]
+tipo_b3 = "ETF-CRIPTO"
+fator = "Alternativo"
+
+[[estrategia]]
+categoria_b3 = "ETF FOREIGN INDEX"
+tipo_anbima = "ETF Renda Fixa"
+fator = "Renda Fixa Global"
+
+[[estrategia]]
+categoria_b3 = "ETF FOREIGN INDEX"
+fator = "Renda Variável Global"
+
+[[estrategia]]
+categoria_b3 = "ETF EQUITIES"
+fator = "Renda Variável Brasil"

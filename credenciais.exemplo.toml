@@ -1,0 +1,13 @@
+# Copie para credenciais.toml (que fica fora do git) e preencha.
+# Variaveis de ambiente de mesmo papel tem precedencia sobre este arquivo:
+#   ANBIMA_CLIENT_ID, ANBIMA_CLIENT_SECRET, CADASTRO_LLM_CHAVE, CADASTRO_INTERNO_TOKEN
+
+[anbima]
+client_id = ""
+client_secret = ""
+
+[llm]
+chave = ""
+
+[interno]
+token = ""

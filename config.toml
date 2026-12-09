@@ -1,0 +1,160 @@
+# Cadastro de fundos listados - configuracao (sem segredo; as chaves ficam em credenciais.toml).
+
+[funcionalidades]
+anbima = true                      # codigos, nomes comerciais, classificacao, taxas
+classificacoes_da_casa = true      # le entrada/classificacoes.xlsx
+indice_por_llm = true              # le o regulamento por LLM quando o indice falta nas fontes
+taxa_do_regulamento = true         # sem taxa na ANBIMA, vale a do regulamento (leituras/taxa.csv), com aviso
+taxa_por_llm = true                # le a taxa no regulamento por LLM quando a ANBIMA nao tem e o cache tambem nao
+base_interna = true                # compara com o que ja esta cadastrado
+desativacoes = true                # aponta fundos encerrados e trocas de ticker
+prestadores = true                 # pre-cadastro: consulta administrador, gestora e auditor
+benchmarks = true                  # pre-cadastro: consulta o indice
+relatorio_xp = true                # fundos com administrador ou gestora XP saem em arquivo separado
+aceitar_arquivo_parcial_b3 = false # true usa o arquivo de instrumentos parcial e segura as desativacoes
+
+# --- Produtos: a importacao e habilitada por tipo, comecando por ETF ---------------------------
+
+[produtos.ETF]
+habilitado = true
+rotulo = "ETF"
+tipos_b3 = ["ETF", "ETF-RF", "ETF-CRIPTO", "ETF-FII"]
+categorias_instrumento = ["ETF EQUITIES", "ETF FOREIGN INDEX"]
+renda_fixa_t1 = true               # inclui FIXED INCOME TRADABLE INSTRUMENT T1 (ETF de renda fixa)
+tipos_cvm = ["FIIM"]
+tipos_anbima = ["ETF"]
+varrer_anbima = ["FIF"]            # tipos em que a ANBIMA guarda ETFs fora do tipo ETF (34 em 07/10/2026)
+gestao_padrao = "Passiva"
+# Campo daqui que falta impede o cadastro novo. Taxa Global e Benchmark ficaram de fora em 08/12/2026: o ETF sem
+# eles vai para Novos cadastros com a celula vazia em amarelo e o motivo em Impedimentos e avisos (pedido do usuario).
+# Para voltarem a impedir, acrescente "taxa_global" e "benchmark" a lista.
+obrigatorios = ["fundo_cnpj", "fundo_razao_social", "administrador", "gestora",
+                "classe_cnpj", "classe_razao_social", "fundo_codigo_anbima",
+                "ticker", "isin"]
+
+# Os demais ficam pre-configurados e desligados. Ligar cada um pede validacao propria:
+# ligacao de subclasse ao ticker, taxas, tributacao e acesso da credencial ao tipo na ANBIMA.
+
+[produtos.FII]
+habilitado = false
+rotulo = "FII"
+tipos_b3 = ["FII"]
+categorias_instrumento = ["FUNDS"]
+tipos_cvm = ["FII"]
+tipos_anbima = ["FII"]
+obrigatorios = ["fundo_cnpj", "fundo_razao_social", "administrador", "gestora",
+                "classe_cnpj", "classe_razao_social", "ticker", "isin"]
+
+[produtos.FIAGRO]
+habilitado = false
+rotulo = "FIAgro"
+tipos_b3 = ["FIAGRO", "FIAGRO-FII", "FIAGRO-FIP"]
+categorias_instrumento = ["FUNDS"]
+tipos_cvm = ["FIAGRO"]
+tipos_anbima = ["FIAGRO"]
+obrigatorios = ["fundo_cnpj", "fundo_razao_social", "administrador", "gestora",
+                "classe_cnpj", "classe_razao_social", "ticker", "isin"]
+
+[produtos.FI-INFRA]
+habilitado = false
+rotulo = "FI-Infra"
+tipos_b3 = ["FI-INFRA"]
+categorias_instrumento = ["FUNDS"]
+tipos_cvm = []                     # vazio = nao confere o tipo na CVM (a validar ao ligar)
+tipos_anbima = ["FIF"]
+obrigatorios = ["fundo_cnpj", "fundo_razao_social", "administrador", "gestora",
+                "classe_cnpj", "classe_razao_social", "ticker", "isin"]
+
+[produtos.FIP]
+habilitado = false
+rotulo = "FIP"
+tipos_b3 = ["FIP"]
+categorias_instrumento = ["FUNDS"]
+tipos_cvm = ["FIP"]
+tipos_anbima = ["FIP"]
+obrigatorios = ["fundo_cnpj", "fundo_razao_social", "administrador", "gestora",
+                "classe_cnpj", "classe_razao_social", "ticker", "isin"]
+
+[produtos.FIDC]
+habilitado = false
+rotulo = "FIDC"
+tipos_b3 = ["FIDC"]
+categorias_instrumento = ["FUNDS"]
+tipos_cvm = ["FIDC"]
+tipos_anbima = ["FIDC"]
+obrigatorios = ["fundo_cnpj", "fundo_razao_social", "administrador", "gestora",
+                "classe_cnpj", "classe_razao_social", "ticker", "isin"]
+
+# --- Fontes e rede -------------------------------------------------------------------------------
+
+[fontes]
+janela_instrumentos_dias = 45      # ate onde recuar atras do arquivo de instrumentos final
+alerta_instrumentos_dias_uteis = 5 # acima disso o relatorio avisa que o arquivo esta atrasado
+validade_listados_dias = 7         # lista de fundos listados da B3
+validade_varredura_dias = 7        # varredura dos tipos de varrer_anbima
+limite_desativacoes = 0.10         # acima dessa fracao da base, nenhuma desativacao sai
+anbima_url = "https://api.anbima.com.br"
+
+[rede]
+tempo_limite_s = 60
+tentativas = 4
+pausa_por_host_s = 0.3
+proxy = ""                         # "" = o do sistema
+arquivo_ca = ""                    # "" = certificados do Windows; aponte o .pem da empresa se o conferir pedir
+
+# --- Leitura do regulamento por LLM (funcionalidades.indice_por_llm) ---------------------------
+
+[llm]
+# Neste ambiente: API Claude (Anthropic). Para o gateway da empresa, troque formato, url e modelo; a chave fica
+# em credenciais.toml [llm] chave (ou CADASTRO_LLM_CHAVE), nunca aqui.
+formato = "anthropic"              # openai | anthropic | personalizado
+url = "https://api.anthropic.com/v1/messages"   # endpoint completo, https (ex.: https://gateway/v1/chat/completions)
+modelo = "claude-opus-5-5"
+max_tokens = 16000                 # o raciocinio do modelo conta no limite: resposta cortada vira falha, nao leitura
+tempo_limite_s = 600               # sem streaming, a resposta so chega inteira: 16 mil tokens levam alguns minutos
+cabecalho_da_chave = ""            # "" = o do formato: "Authorization: Bearer <chave>" (openai, personalizado) ou "x-api-key" (anthropic)
+prefixo_da_chave = ""              # so vale com cabecalho_da_chave preenchido (ex.: cabecalho "api-key", sem prefixo)
+caminho_da_resposta = "choices.0.message.content"   # so no formato personalizado
+
+[llm.cabecalhos]                   # cabecalhos extras do gateway da empresa (sem segredo)
+anthropic-beta = "server-side-fallback-2026-07-01"  # so na API Claude: modelo de reserva se o principal recusar
+
+[llm.extras]                       # campos a mais no corpo da chamada (formatos openai e anthropic)
+output_config = { effort = "medium" }               # so na API Claude: profundidade do raciocinio
+fallbacks = "default"                               # so na API Claude: reserva escolhida pela propria API
+
+[llm.corpo]                        # so no formato personalizado: o corpo da chamada, com os
+                                   # marcadores "{modelo}", "{sistema}", "{pergunta}" e "{max_tokens}"
+
+# --- Sistemas internos: arquivo | api | retrato (so a base) | desligado -------------------------
+
+[interno.base]
+modo = "arquivo"
+arquivo = "entrada/base_interna.xlsx"   # ausente = base vazia (tudo sai como novo), com aviso
+aba = ""                                # "" = a aba "Cadastro completo" ou a primeira
+url = ""                                # modo api: GET que devolve a lista de ativos em JSON
+
+[interno.base.colunas]             # titulo na sua exportacao = campo do cadastro (ver aba Dicionario)
+# "CNPJ do Fundo" = "fundo_cnpj"
+
+[interno.prestadores]
+modo = "arquivo"
+arquivo = "entrada/prestadores.xlsx"    # uma coluna CNPJ; ausente = "não verificado", com aviso
+cadastrar_o_que_falta = false           # modo api: true envia o cadastro; false so lista o que falta
+url_consulta = ""                       # modo api, ex.: https://sistema/prestadores/{chave}
+url_cadastro = ""
+cabecalho_do_token = "Authorization"
+prefixo_do_token = "Bearer "
+
+[interno.prestadores.corpo]        # modo api: corpo do cadastro, com "{chave}", "{nome}" e "{papeis}"
+
+[interno.benchmarks]
+modo = "arquivo"
+arquivo = "entrada/benchmarks.xlsx"     # uma coluna Nome (e, se quiser, Sinonimos separados por ;)
+cadastrar_o_que_falta = false
+url_consulta = ""
+url_cadastro = ""
+cabecalho_do_token = "Authorization"
+prefixo_do_token = "Bearer "
+
+[interno.benchmarks.corpo]

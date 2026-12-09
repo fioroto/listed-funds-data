@@ -1,0 +1,16 @@
+# Segredos: so o modelo (credenciais.exemplo.toml) vai para o git.
+credenciais.toml
+.env
+
+# Bruto das fontes, cache e retratos: refeitos a cada execucao.
+dados/
+saidas/
+
+# Arquivos da pessoa (classificacoes, base interna, listas exportadas).
+entrada/*
+!entrada/LEIA-ME.md
+
+__pycache__/
+*.pyc
+.venv/
+~$*
