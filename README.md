@@ -20,7 +20,7 @@ A única etapa manual são duas classificações da casa, Classificação XP e R
 
 ### Em outra máquina
 
-1. Baixe o repositório: `git clone https://github.com/fioroto/cadastro-listados.git` ou, no GitHub, **Code › Download ZIP**. O repositório é privado: entre com a sua conta.
+1. Baixe o repositório: `git clone https://github.com/fioroto/listed-funds-data.git` ou, no GitHub, **Code › Download ZIP**. A pasta pode ter qualquer nome (o ZIP sai como `listed-funds-data-main`). O repositório é privado: entre com a sua conta.
 2. Siga os passos de "Como rodar". Os pacotes vêm no próprio repositório, em `pacotes\windows-py314`, e instalam sem internet.
 
 | Fica fora do repositório | Na outra máquina |
