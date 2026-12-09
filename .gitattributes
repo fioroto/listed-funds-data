@@ -1,0 +1,3 @@
+# .bat com CRLF no clone e no "Download ZIP" do GitHub, que entrega o arquivo como esta no
+# repositorio. O cmd.exe espera CRLF; com LF, rotulos e alguns blocos podem falhar.
+*.bat text eol=crlf

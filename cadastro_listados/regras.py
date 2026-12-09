@@ -29,7 +29,8 @@ _PRAZOS = (
     (re.compile(r"\bPRAZO (\d{1,2}) ANOS\b"), "duration", lambda m, ano: float(m.group(1))),
     # "Teva ITBR Tesouro IPCA N Anos" tambem e duration-alvo: "duration da carteira constante em N anos"
     # nos regulamentos do 03BK11, do WEJR11 e do 10BK11 (lidos em 09/12/2026). Como faixa, o de 5 anos
-    # iria para curto; pela duration, fica em varios prazos, como o B3 Tesouro IPCA Prazo 5 Anos.
+    # iria para curto; pela duration, fica em varios prazos, como o B3 Tesouro IPCA Prazo 5 Anos. O do
+    # GPCA11 (2 Anos) fixa o prazo medio da carteira, e nao a duration, em 2 anos: curto de qualquer forma.
     (re.compile(r"\bITBR TESOURO IPCA (\d{1,2}) ANOS\b"), "duration", lambda m, ano: float(m.group(1))),
     (re.compile(r"\b(\d{1,2}) A (\d{1,2}) ANOS\b"), "faixa", lambda m, ano: float(m.group(2))),
     (re.compile(r"\b(\d{1,2}) ANOS\b"), "faixa", lambda m, ano: float(m.group(1))),
