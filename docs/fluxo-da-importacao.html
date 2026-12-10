@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fluxo da importação de ETFs</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --paper: #ffffff; --ink: #0a0a0a; --muted: #55575c; --soft: #737373; --rule: #e5e5e3; --accent: #f9c900;
+      --font-sans: 'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    }
+    body { font-family: var(--font-sans); background: var(--paper); color: var(--ink); padding: 40px 24px;
+           -webkit-font-smoothing: antialiased; }
+    .frame { max-width: 1180px; margin: 0 auto; }
+    .kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted);
+              display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .kicker::before { content: ""; width: 24px; height: 3px; background: var(--accent); flex: none; }
+    h1 { font-size: clamp(22px, 2.2vw + 12px, 34px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.08;
+         max-width: 42ch; margin-bottom: 8px; }
+    .sub { font-size: 14px; color: var(--muted); line-height: 1.45; margin-bottom: 24px; }
+    .figure { overflow-x: auto; }
+    .figure svg { width: 100%; min-width: 900px; display: block; }
+    .source { margin-top: 16px; padding-top: 8px; border-top: 1px solid var(--rule); font-size: 11.5px;
+              color: var(--soft); line-height: 1.5; }
+    .source a { color: inherit; }
+    @media (max-width: 720px) { body { padding: 24px 16px; } }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="kicker">Figura 1 · Cadastro de fundos listados</p>
+    <h1>A importação monta o cadastro em 8 etapas; só 2 das 58 colunas são preenchidas à mão</h1>
+    <p class="sub">Importação de ETFs: etapas, fontes e regras de cada campo · rodada de 10/12/2026: 252 ETFs, 230 novos cadastros e 22 impedidos</p>
+
+    <div class="figure">
+<svg viewBox="0 0 1200 3304" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="fluxo-da-importacao-title fluxo-da-importacao-desc">
+<title id="fluxo-da-importacao-title">Fluxo da importação de ETFs</title>
+<desc id="fluxo-da-importacao-desc">Fluxograma das 8 etapas da importação de ETFs, da lista da B3 às planilhas principal e XP, com um quadro de regras ao lado de cada etapa: quais ETFs entram, taxa e benchmark, Classificação Patrimonial, estratégia, comparação com o cadastro atual, impedimentos e separação dos fundos XP.</desc>
+<defs>
+  <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#55575c"/></marker>
+  <marker id="arrow-accent" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 10 4, 0 8" fill="#0a0a0a"/></marker>
+  <marker id="arrow-link" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0.5 0.5, 8 3.5, 0.5 6.5" fill="#ffffff" stroke="#232427" stroke-width="1"/></marker>
+  <marker id="arrow-critical" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#c6423c"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g transform="translate(0,40)"><rect x="560" y="0" width="600" height="284" fill="#f6f6f4"/>
+<rect x="560" y="0" width="600" height="3" fill="#0a0a0a"/>
+<rect x="580" y="20" width="16" height="16" fill="#0a0a0a"/><text x="588" y="31.5" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="9" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<rect x="600" y="20" width="16" height="16" fill="#0a0a0a"/><text x="608" y="31.5" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="9" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<text x="624" y="33" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" font-weight="700" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Quais ETFs entram e como chegam ao fundo</text>
+<rect x="580" y="57" width="4" height="4" fill="#55575c"/>
+<text x="592" y="62" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">A B3 é consultada a cada execução, só pelo site de fundos listados. Entra todo ETF da lista de</text>
+<text x="592" y="79" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">fundos listados, negociado ou não.</text>
+<rect x="580" y="96" width="4" height="4" fill="#55575c"/>
+<text x="592" y="101" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">O cadastro de cada fundo no site dá o CNPJ e o ticker. A base de ISIN do mesmo site dá o ISIN</text>
+<text x="592" y="118" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">da cota.</text>
+<rect x="580" y="135" width="4" height="4" fill="#55575c"/>
+<text x="592" y="140" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Nenhuma ligação entre ticker e CNPJ é digitada, e a ANBIMA não liga ticker a CNPJ.</text>
+<rect x="580" y="157" width="4" height="4" fill="#55575c"/>
+<text x="592" y="162" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Com o CNPJ, a CVM dá o fundo e a classe. Se o fundo tem mais de uma classe, vale a que a</text>
+<text x="592" y="179" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">ANBIMA liga ao ticker.</text>
+<rect x="580" y="196" width="4" height="4" fill="#55575c"/>
+<text x="592" y="201" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">ETF sem ticker no site fica impedido até o site trazer o ticker. ETF que negocia mas não está na</text>
+<text x="592" y="218" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">lista do site fica fora.</text>
+<line x1="580" y1="232" x2="1140" y2="232" stroke="#c9c9c6" stroke-width="0.8"/>
+<text x="580" y="249" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11" font-weight="400" fill="#55575c" text-anchor="start" style="white-space:pre">10/12/2026: 252 ETFs na lista do site, 243 com ticker e 252 com ISIN. Ficaram fora 8 que negociam mas</text>
+<text x="580" y="264" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11" font-weight="400" fill="#55575c" text-anchor="start" style="white-space:pre">não estão na lista: AGGX11, BNDX11, CLOB11, GOAT11, TD3511, TD5011, TD6011 e USDB11.</text></g>
+<g transform="translate(0,348)"><rect x="560" y="0" width="600" height="340" fill="#f6f6f4"/>
+<rect x="560" y="0" width="600" height="3" fill="#0a0a0a"/>
+<rect x="580" y="20" width="16" height="16" fill="#0a0a0a"/><text x="588" y="31.5" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="9" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<rect x="600" y="20" width="16" height="16" fill="#0a0a0a"/><text x="608" y="31.5" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="9" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+<text x="624" y="33" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" font-weight="700" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Taxa Global, benchmark e tributação</text>
+<rect x="580" y="57" width="4" height="4" fill="#55575c"/>
+<text x="592" y="62" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre"><tspan font-weight="700">Taxa Global</tspan>: vale a da ANBIMA. Sem percentual único na ANBIMA, vale a do regulamento, com</text>
+<text x="592" y="79" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">aviso. Se as duas existem e diferem em mais de 0,005 ponto, fica a da ANBIMA, com aviso.</text>
+<rect x="580" y="96" width="4" height="4" fill="#55575c"/>
+<text x="592" y="101" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Taxa com piso em reais sai com o percentual e um aviso. Taxa que muda por faixa de</text>
+<text x="592" y="118" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">patrimônio, sem percentual único, fica em branco, com as faixas no aviso.</text>
+<rect x="580" y="135" width="4" height="4" fill="#55575c"/>
+<text x="592" y="140" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre"><tspan font-weight="700">Benchmark</tspan>: vale o índice lido no regulamento; sem essa leitura, o da ANBIMA; depois, o da</text>
+<text x="592" y="157" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">CVM. O regulamento vem primeiro porque ANBIMA e CVM raramente informam o índice.</text>
+<rect x="580" y="174" width="4" height="4" fill="#55575c"/>
+<text x="592" y="179" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">O regulamento é lido por IA só quando falta o dado ou sai versão nova. A leitura só vale se o</text>
+<text x="592" y="196" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">trecho citado estiver, palavra por palavra, na página indicada, e fica guardada para as</text>
+<text x="592" y="213" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">próximas execuções.</text>
+<rect x="580" y="230" width="4" height="4" fill="#55575c"/>
+<text x="592" y="235" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre"><tspan font-weight="700">Tributação</tspan>: a da ANBIMA; se ela não informa, pelo tipo do ETF (renda variável: alíquota de</text>
+<text x="592" y="252" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">15%; renda fixa: longo prazo).</text>
+<rect x="580" y="269" width="4" height="4" fill="#55575c"/>
+<text x="592" y="274" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Sem taxa ou sem benchmark, o ETF segue para cadastro, com a célula em amarelo e um aviso.</text>
+<line x1="580" y1="288" x2="1140" y2="288" stroke="#c9c9c6" stroke-width="0.8"/>
+<text x="580" y="305" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11" font-weight="400" fill="#55575c" text-anchor="start" style="white-space:pre">10/12/2026: taxa da ANBIMA em 164 ETFs, do regulamento em 82 e nenhuma em 6, todas por faixa de</text>
+<text x="580" y="320" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11" font-weight="400" fill="#55575c" text-anchor="start" style="white-space:pre">patrimônio; benchmark do regulamento nos 252.</text></g>
+<g transform="translate(0,712)"><rect x="560" y="0" width="600" height="868" fill="#f6f6f4"/>
+<rect x="560" y="0" width="600" height="3" fill="#0a0a0a"/>
+<rect x="580" y="20" width="16" height="16" fill="#0a0a0a"/><text x="588" y="31.5" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="9" font-weight="700" fill="#ffffff" text-anchor="middle">5</text>
+<text x="604" y="33" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" font-weight="700" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Classificação Patrimonial e estratégia</text>
+<text x="580" y="62" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">São dois níveis. A<tspan font-weight="700"> Classificação Patrimonial</tspan> é o grupo grande, com 7 opções: o risco que mais</text>
+<text x="580" y="79" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">move a cota. A<tspan font-weight="700"> estratégia</tspan> é o grupo pequeno dentro dela: ETFs que se substituem na carteira e</text>
+<text x="580" y="96" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">se comparam por taxa, liquidez e tamanho. Cada estratégia pertence a uma Classificação</text>
+<text x="580" y="113" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Patrimonial só, e a mesma regra decide as duas.</text>
+<text x="580" y="135" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="9" font-weight="700" fill="#55575c" letter-spacing="0.08em">CLASSIFICAÇÃO PATRIMONIAL</text>
+<text x="756" y="135" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="9" font-weight="700" fill="#55575c" letter-spacing="0.08em">ESTRATÉGIAS, COM UM ETF DE EXEMPLO</text>
+<rect x="580" y="141" width="560" height="2" fill="#0a0a0a"/>
+<text x="580" y="161" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre"><tspan font-weight="700">Pós-fixado</tspan></text>
+<text x="580" y="178" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">26 ETFs, 4 estratégias</text>
+<text x="756" y="161" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Tesouro Selic (LFTS11), Crédito privado DI (DEBB11), Tesouro</text>
+<text x="756" y="178" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Selic com IPCA+ (LFTB11)</text>
+<line x1="580" y1="188" x2="1140" y2="188" stroke="#e5e5e3" stroke-width="1"/>
+<text x="580" y="206" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre"><tspan font-weight="700">Prefixado</tspan></text>
+<text x="580" y="223" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">14 ETFs, 3 estratégias</text>
+<text x="756" y="206" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Prefixado curto (FIXA11), Prefixado longo (XF3311), Prefixado</text>
+<text x="756" y="223" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">vários prazos (IRFM11)</text>
+<line x1="580" y1="233" x2="1140" y2="233" stroke="#e5e5e3" stroke-width="1"/>
+<text x="580" y="251" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre"><tspan font-weight="700">Inflação</tspan></text>
+<text x="580" y="268" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">35 ETFs, 5 estratégias</text>
+<text x="756" y="251" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">IPCA+ curto (B5P211), IPCA+ longo (B5MB11), IPCA+ vários</text>
+<text x="756" y="268" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">prazos (IMAB11), IPCA+ vencimento único (XB5011)</text>
+<line x1="580" y1="278" x2="1140" y2="278" stroke="#e5e5e3" stroke-width="1"/>
+<text x="580" y="296" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre"><tspan font-weight="700">Renda Variável Brasil</tspan></text>
+<text x="580" y="313" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">66 ETFs, 8 estratégias</text>
+<text x="756" y="296" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Ibovespa (BOVA11), Small caps Brasil (SMAL11), Dividendos</text>
+<text x="756" y="313" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Brasil (DIVO11), Fundos imobiliários (XFIX11)</text>
+<line x1="580" y1="323" x2="1140" y2="323" stroke="#e5e5e3" stroke-width="1"/>
+<text x="580" y="341" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre"><tspan font-weight="700">Renda Variável Global</tspan></text>
+<text x="580" y="358" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">56 ETFs, 14 estratégias</text>
+<text x="756" y="341" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Ações EUA (IVVB11), Ações EUA com hedge cambial (SPXR11),</text>
+<text x="756" y="358" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Nasdaq-100 (NASD11), Dólar (DOLA11)</text>
+<line x1="580" y1="368" x2="1140" y2="368" stroke="#e5e5e3" stroke-width="1"/>
+<text x="580" y="386" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre"><tspan font-weight="700">Renda Fixa Global</tspan></text>
+<text x="580" y="403" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">5 ETFs, 5 estratégias</text>
+<text x="756" y="386" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Crédito global com hedge cambial (HYBR11), T-bills com renda</text>
+<text x="756" y="403" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">de opções (FIXX11), Tesouro americano com hedge cambial</text>
+<text x="756" y="420" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">(T10R11)</text>
+<line x1="580" y1="430" x2="1140" y2="430" stroke="#e5e5e3" stroke-width="1"/>
+<text x="580" y="448" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre"><tspan font-weight="700">Alternativo</tspan></text>
+<text x="580" y="465" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">50 ETFs, 16 estratégias</text>
+<text x="756" y="448" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Bitcoin (BITH11), Ouro (GOLD11), Real contra o dólar (REAL11),</text>
+<text x="756" y="465" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Multiativo (FBOV11)</text>
+<text x="580" y="500" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="9" font-weight="700" fill="#55575c" letter-spacing="0.08em">COMO O SISTEMA DECIDE, ETF POR ETF</text>
+<text x="580" y="519" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="700" fill="#55575c">1</text>
+<text x="596" y="519" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Lê só nomes: o do índice e os do ETF (razão social, nome comercial e nome de pregão). Não lê</text>
+<text x="596" y="536" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">a carteira. Junta os quatro num texto, em maiúsculas e sem acento.</text>
+<text x="580" y="558" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="700" fill="#55575c">2</text>
+<text x="596" y="558" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Lê as 58 regras de <tspan font-family="'Geist Mono', ui-monospace, monospace" font-size="11" fill="#55575c">regras.toml</tspan>, de cima para baixo. Cada regra diz que palavras procurar e</text>
+<text x="596" y="575" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">dá três respostas: estratégia, Classificação Patrimonial e Foco Geográfico.</text>
+<text x="580" y="597" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="700" fill="#55575c">3</text>
+<text x="596" y="597" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Vale a primeira regra que encontra as palavras; por isso a mais específica vem antes. A regra</text>
+<text x="596" y="614" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">de S&amp;P 500 com hedge fica acima da de S&amp;P 500: o SPXR11 cai na primeira e o IVVB11, na</text>
+<text x="596" y="631" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">segunda.</text>
+<text x="580" y="653" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="700" fill="#55575c">4</text>
+<text x="596" y="653" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Na renda fixa no Brasil, o prazo no nome do índice escolhe a estratégia: até 5 anos, curto</text>
+<text x="596" y="670" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">(IMA-B 5); acima de 5, longo (IMA-B 5+); sem prazo, vários prazos (IMA-B); um só vencimento,</text>
+<text x="596" y="687" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">vencimento único (NTN-B 2050). Índice que fixa o prazo médio da carteira (“Prazo 5 Anos”):</text>
+<text x="596" y="704" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">até 3 anos, curto; 8 ou mais, longo; no meio, vários prazos.</text>
+<text x="580" y="726" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="700" fill="#55575c">5</text>
+<text x="596" y="726" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Se nenhuma regra encontra as palavras, o ETF de cripto sai como Alternativo, pelo tipo na B3,</text>
+<text x="596" y="743" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">e os demais saem sem Classificação Patrimonial; estratégia e foco ficam em branco, com</text>
+<text x="596" y="760" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">aviso. Em 10/12/2026, 250 dos 252 ETFs foram classificados por palavras do nome e os 2 de</text>
+<text x="596" y="777" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">fundos imobiliários, pelo tipo na B3.</text>
+<rect x="580" y="794" width="4" height="4" fill="#55575c"/>
+<text x="592" y="799" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">A casa pode trocar a Classificação Patrimonial de um ETF na planilha da casa: vale o valor dela,</text>
+<text x="592" y="816" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">com o aviso “Fontes divergem”. A estratégia só muda na regra.</text>
+<line x1="580" y1="830" x2="1140" y2="830" stroke="#c9c9c6" stroke-width="0.8"/>
+<text x="580" y="847" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11" font-weight="400" fill="#55575c" text-anchor="start" style="white-space:pre">Contagem dos 252 ETFs da rodada de 10/12/2026.</text></g>
+<g transform="translate(0,1604)"><rect x="560" y="0" width="600" height="548" fill="#f6f6f4"/>
+<rect x="560" y="0" width="600" height="3" fill="#0a0a0a"/>
+<rect x="580" y="20" width="16" height="16" fill="#0a0a0a"/><text x="588" y="31.5" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="9" font-weight="700" fill="#ffffff" text-anchor="middle">5</text>
+<text x="604" y="33" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" font-weight="700" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Critério da Classificação Patrimonial</text>
+<text x="580" y="62" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Quem escreve a regra põe cada estratégia na Classificação Patrimonial do risco que mais faz a</text>
+<text x="580" y="79" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">cota subir ou cair, em reais. São 5 perguntas, nesta ordem, e vale a primeira resposta sim. O</text>
+<text x="580" y="96" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">sistema não refaz as perguntas a cada ETF: a resposta já está na regra.</text>
+<text x="600" y="118" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="9" font-weight="700" fill="#55575c" letter-spacing="0.08em">PERGUNTA</text>
+<text x="892" y="118" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="9" font-weight="700" fill="#55575c" letter-spacing="0.08em">CLASSIFICAÇÃO PATRIMONIAL</text>
+<rect x="580" y="124" width="560" height="2" fill="#0a0a0a"/>
+<text x="580" y="144" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="700" fill="#55575c" text-anchor="start" style="white-space:pre">1</text>
+<text x="600" y="144" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">A carteira mistura ação e renda fixa, ou compra</text>
+<text x="600" y="161" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">e vende ações na mesma medida?</text>
+<text x="892" y="144" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre"><tspan font-weight="700">Alternativo</tspan>: Multiativo (FBOV11),</text>
+<text x="892" y="161" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Retorno absoluto (RVDI11)</text>
+<line x1="580" y1="171" x2="1140" y2="171" stroke="#e5e5e3" stroke-width="1"/>
+<text x="580" y="189" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="700" fill="#55575c" text-anchor="start" style="white-space:pre">2</text>
+<text x="600" y="189" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">O ativo é cripto, commodity ou moeda, direto,</text>
+<text x="600" y="206" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">por contrato futuro ou por opção?</text>
+<text x="892" y="189" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre"><tspan font-weight="700">Alternativo</tspan>: Bitcoin (BITH11), Ouro</text>
+<text x="892" y="206" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">(GOLD11), Real contra o dólar (REAL11)</text>
+<line x1="580" y1="216" x2="1140" y2="216" stroke="#e5e5e3" stroke-width="1"/>
+<text x="580" y="234" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="700" fill="#55575c" text-anchor="start" style="white-space:pre">3</text>
+<text x="600" y="234" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">É ação ou cota de fundo imobiliário?</text>
+<text x="892" y="234" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Empresas no Brasil:<tspan font-weight="700"> Renda Variável</tspan></text>
+<text x="892" y="251" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre"><tspan font-weight="700">Brasil</tspan>. No exterior:<tspan font-weight="700"> Renda Variável</tspan></text>
+<text x="892" y="268" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre"><tspan font-weight="700">Global</tspan></text>
+<line x1="580" y1="278" x2="1140" y2="278" stroke="#e5e5e3" stroke-width="1"/>
+<text x="580" y="296" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="700" fill="#55575c" text-anchor="start" style="white-space:pre">4</text>
+<text x="600" y="296" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">É renda fixa no exterior?</text>
+<text x="892" y="296" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre"><tspan font-weight="700">Renda Fixa Global</tspan></text>
+<line x1="580" y1="306" x2="1140" y2="306" stroke="#e5e5e3" stroke-width="1"/>
+<text x="580" y="324" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="700" fill="#55575c" text-anchor="start" style="white-space:pre">5</text>
+<text x="600" y="324" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">É renda fixa no Brasil? Vale o indexador da maior</text>
+<text x="600" y="341" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">parte da carteira.</text>
+<text x="892" y="324" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">CDI ou Selic:<tspan font-weight="700"> Pós-fixado</tspan>. Prefixado:</text>
+<text x="892" y="341" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre"><tspan font-weight="700">Prefixado</tspan>. IPCA:<tspan font-weight="700"> Inflação</tspan></text>
+<rect x="580" y="368" width="4" height="4" fill="#55575c"/>
+<text x="592" y="373" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Exceção decidida pela casa em 09/12/2026: o Dólar (DOLA11, DOLB11, DOLX11) responde</text>
+<text x="592" y="390" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">sim à pergunta 2, mas fica em<tspan font-weight="700"> Renda Variável Global</tspan>.</text>
+<rect x="580" y="407" width="4" height="4" fill="#55575c"/>
+<text x="592" y="412" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">ETF que vende opções sobre um ativo fica na classificação desse ativo, numa estratégia</text>
+<text x="592" y="429" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">própria: o QQQI11 está em Ações com renda de opções, não em Nasdaq-100.</text>
+<rect x="580" y="446" width="4" height="4" fill="#55575c"/>
+<text x="592" y="451" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Também ficam em estratégias separadas: com e sem hedge cambial, ativos diferentes (bitcoin</text>
+<text x="592" y="468" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">e ethereum), índice mais concentrado (Nasdaq-100 e S&amp;P 500) e apostas opostas (dólar e real</text>
+<text x="592" y="485" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">contra o dólar).</text>
+<rect x="580" y="502" width="4" height="4" fill="#55575c"/>
+<text x="592" y="507" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre"><tspan font-weight="700">Foco Geográfico</tspan>: onde está o ativo (Brasil, EUA, Global, Global ex-EUA, China, Emergentes ou</text>
+<text x="592" y="524" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Argentina).</text></g>
+<g transform="translate(0,2176)"><rect x="560" y="0" width="600" height="480" fill="#f6f6f4"/>
+<rect x="560" y="0" width="600" height="3" fill="#0a0a0a"/>
+<rect x="580" y="20" width="16" height="16" fill="#0a0a0a"/><text x="588" y="31.5" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="9" font-weight="700" fill="#ffffff" text-anchor="middle">6</text>
+<text x="604" y="33" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" font-weight="700" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Comparação com o cadastro atual</text>
+<text x="580" y="62" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Cada ETF é procurado no cadastro atual (exportação do sistema) pelo CNPJ da classe, depois</text>
+<text x="580" y="79" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">pelo ISIN e pelo ticker.</text>
+<text x="580" y="101" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="9" font-weight="700" fill="#55575c" letter-spacing="0.08em">SITUAÇÃO</text>
+<text x="880" y="101" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="9" font-weight="700" fill="#55575c" letter-spacing="0.08em">RESULTADO</text>
+<rect x="580" y="107" width="560" height="2" fill="#0a0a0a"/>
+<text x="580" y="127" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Não está no cadastro</text>
+<text x="880" y="127" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Segue para a etapa 7</text>
+<line x1="580" y1="137" x2="1140" y2="137" stroke="#e5e5e3" stroke-width="1"/>
+<text x="580" y="155" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Está, e algum campo mudou</text>
+<text x="880" y="155" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre"><tspan font-weight="700">Atualização</tspan>, campo a campo; valor em</text>
+<text x="880" y="172" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">branco não apaga o cadastrado</text>
+<line x1="580" y1="182" x2="1140" y2="182" stroke="#e5e5e3" stroke-width="1"/>
+<text x="580" y="200" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Está no cadastro com outro ticker</text>
+<text x="880" y="200" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre"><tspan font-weight="700">Troca de ticker</tspan></text>
+<line x1="580" y1="210" x2="1140" y2="210" stroke="#e5e5e3" stroke-width="1"/>
+<text x="580" y="228" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Está no cadastro, mas não na lista de ETFs, e a</text>
+<text x="580" y="245" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">CVM ou a ANBIMA mostram o encerramento, ou o</text>
+<text x="580" y="262" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">ETF saiu da lista do site da B3 e o ISIN saiu da</text>
+<text x="580" y="279" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">base de ISIN</text>
+<text x="880" y="228" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre"><tspan font-weight="700">Desativação</tspan></text>
+<line x1="580" y1="289" x2="1140" y2="289" stroke="#e5e5e3" stroke-width="1"/>
+<text x="580" y="307" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Está no cadastro, mas não na lista, sem essa</text>
+<text x="580" y="324" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">prova</text>
+<text x="880" y="307" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre"><tspan font-weight="700">Conferir</tspan></text>
+<rect x="580" y="351" width="4" height="4" fill="#55575c"/>
+<text x="592" y="356" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">No ETF já cadastrado, impedimento vira aviso: fica o valor do cadastro e as outras atualizações</text>
+<text x="592" y="373" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">seguem.</text>
+<rect x="580" y="390" width="4" height="4" fill="#55575c"/>
+<text x="592" y="395" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Desativar porque o ETF saiu da B3 exige a lista de ETFs e a base de ISIN baixadas no dia e</text>
+<text x="592" y="412" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">todas as fontes respondendo; sem isso, sai como Conferir. Se mais de 10% do cadastro sairia</text>
+<text x="592" y="429" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">de uma vez, nenhuma desativação sai.</text>
+<line x1="580" y1="443" x2="1140" y2="443" stroke="#c9c9c6" stroke-width="0.8"/>
+<text x="580" y="460" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11" font-weight="400" fill="#55575c" text-anchor="start" style="white-space:pre">Ainda não há exportação do cadastro atual: em 10/12/2026, todo ETF seguiu como novo.</text></g>
+<g transform="translate(0,2680)"><rect x="560" y="0" width="600" height="388" fill="#f6f6f4"/>
+<rect x="560" y="0" width="600" height="3" fill="#0a0a0a"/>
+<rect x="580" y="20" width="16" height="16" fill="#0a0a0a"/><text x="588" y="31.5" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="9" font-weight="700" fill="#ffffff" text-anchor="middle">7</text>
+<text x="604" y="33" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" font-weight="700" fill="#0a0a0a" text-anchor="start" style="white-space:pre">O que impede o cadastro novo e o que só gera aviso</text>
+<rect x="580.0" y="51" width="10" height="10" fill="#f6dcd9" stroke="#c6423c" stroke-width="1"/>
+<text x="596.0" y="60" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="9" font-weight="700" fill="#0a0a0a" letter-spacing="0.08em">IMPEDE · VAI PARA IMPEDIDOS</text>
+<rect x="580.0" y="66" width="268.0" height="2" fill="#0a0a0a"/>
+<rect x="580.0" y="81" width="4" height="4" fill="#55575c"/>
+<text x="592.0" y="86" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">CNPJ não encontrado</text>
+<rect x="580.0" y="103" width="4" height="4" fill="#55575c"/>
+<text x="592.0" y="108" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Sem ticker no site da B3, ou sem ISIN de</text>
+<text x="592.0" y="125" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">cota na base de ISIN</text>
+<rect x="580.0" y="142" width="4" height="4" fill="#55575c"/>
+<text x="592.0" y="147" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Fora do cadastro da CVM, ou classe não</text>
+<text x="592.0" y="164" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">identificada</text>
+<rect x="580.0" y="181" width="4" height="4" fill="#55575c"/>
+<text x="592.0" y="186" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Fundo ou classe cancelado ou em</text>
+<text x="592.0" y="203" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">liquidação na CVM</text>
+<rect x="580.0" y="220" width="4" height="4" fill="#55575c"/>
+<text x="592.0" y="225" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Fora da ANBIMA, ou ANBIMA sem resposta</text>
+<text x="592.0" y="242" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">na execução</text>
+<rect x="580.0" y="259" width="4" height="4" fill="#55575c"/>
+<text x="592.0" y="264" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Campo obrigatório em branco: CNPJ ou</text>
+<text x="592.0" y="281" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">razão social do fundo e da classe,</text>
+<text x="592.0" y="298" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">administrador, gestora, código ANBIMA do</text>
+<text x="592.0" y="315" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">fundo, ticker ou ISIN</text>
+<rect x="872.0" y="51" width="10" height="10" fill="#fff6cc" stroke="#0a0a0a" stroke-width="1"/>
+<text x="888.0" y="60" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="9" font-weight="700" fill="#0a0a0a" letter-spacing="0.08em">SÓ AVISA · SEGUE PARA CADASTRO</text>
+<rect x="872.0" y="66" width="268.0" height="2" fill="#0a0a0a"/>
+<rect x="872.0" y="81" width="4" height="4" fill="#55575c"/>
+<text x="884.0" y="86" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Sem taxa, ou taxa por faixa de patrimônio</text>
+<rect x="872.0" y="103" width="4" height="4" fill="#55575c"/>
+<text x="884.0" y="108" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Sem benchmark</text>
+<rect x="872.0" y="125" width="4" height="4" fill="#55575c"/>
+<text x="884.0" y="130" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Classificação XP ou Risco Gênio em branco</text>
+<rect x="872.0" y="147" width="4" height="4" fill="#55575c"/>
+<text x="884.0" y="152" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Fontes com valores diferentes no mesmo</text>
+<text x="884.0" y="169" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">campo</text>
+<rect x="872.0" y="186" width="4" height="4" fill="#55575c"/>
+<text x="884.0" y="191" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Administrador, gestora, auditor ou</text>
+<text x="884.0" y="208" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">benchmark que o sistema ainda não tem</text>
+<text x="884.0" y="225" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">(aba Pré-cadastros)</text>
+<rect x="872.0" y="242" width="4" height="4" fill="#55575c"/>
+<text x="884.0" y="247" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Estratégia ou Foco sem regra</text>
+<line x1="580" y1="333" x2="1140" y2="333" stroke="#c9c9c6" stroke-width="0.8"/>
+<text x="580" y="350" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11" font-weight="400" fill="#55575c" text-anchor="start" style="white-space:pre">Na planilha, célula vermelha é o campo que impede; amarela, o que só avisa. 10/12/2026: 22 impedidos,</text>
+<text x="580" y="365" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11" font-weight="400" fill="#55575c" text-anchor="start" style="white-space:pre">20 fora da ANBIMA e 9 sem ticker (um ETF pode ter os dois motivos).</text></g>
+<g transform="translate(0,3092)"><rect x="560" y="0" width="600" height="172" fill="#f6f6f4"/>
+<rect x="560" y="0" width="600" height="3" fill="#0a0a0a"/>
+<rect x="580" y="20" width="16" height="16" fill="#0a0a0a"/><text x="588" y="31.5" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="9" font-weight="700" fill="#ffffff" text-anchor="middle">8</text>
+<text x="604" y="33" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" font-weight="700" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Planilha principal e planilha XP</text>
+<rect x="580" y="57" width="4" height="4" fill="#55575c"/>
+<text x="592" y="62" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Vai para a planilha XP o ETF com administrador ou gestora da XP: CNPJ de uma das 9</text>
+<text x="592" y="79" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">empresas XP listadas nas regras, ou nome que começa com “XP”. O resto vai para a principal.</text>
+<rect x="580" y="96" width="4" height="4" fill="#55575c"/>
+<text x="592" y="101" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">As duas planilhas têm as mesmas 10 abas. Junto saem o relatório e o modelo da planilha da</text>
+<text x="592" y="118" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">casa, com todos os ETFs para preencher.</text>
+<line x1="580" y1="132" x2="1140" y2="132" stroke="#c9c9c6" stroke-width="0.8"/>
+<text x="580" y="149" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11" font-weight="400" fill="#55575c" text-anchor="start" style="white-space:pre">10/12/2026: principal com 219 ETFs (200 novos, 19 impedidos); XP com 33 (30 novos, 3 impedidos).</text></g>
+<line x1="392" y1="104" x2="392" y2="142" stroke="#0a0a0a" stroke-width="2" marker-end="url(#arrow-accent)"/>
+<line x1="392" y1="200" x2="392" y2="354" stroke="#0a0a0a" stroke-width="2" marker-end="url(#arrow-accent)"/>
+<line x1="392" y1="412" x2="392" y2="450" stroke="#0a0a0a" stroke-width="2" marker-end="url(#arrow-accent)"/>
+<line x1="392" y1="508" x2="392" y2="718" stroke="#0a0a0a" stroke-width="2" marker-end="url(#arrow-accent)"/>
+<line x1="392" y1="788" x2="392" y2="2158" stroke="#0a0a0a" stroke-width="2" marker-end="url(#arrow-accent)"/>
+<line x1="392" y1="2248" x2="392" y2="2662" stroke="#0a0a0a" stroke-width="2" marker-end="url(#arrow-accent)"/>
+<line x1="392" y1="2752" x2="392" y2="2790" stroke="#0a0a0a" stroke-width="2" marker-end="url(#arrow-accent)"/>
+<line x1="392" y1="2856" x2="392" y2="3098" stroke="#0a0a0a" stroke-width="2" marker-end="url(#arrow-accent)"/>
+<line x1="232" y1="754.0" x2="270" y2="754.0" stroke="#55575c" stroke-width="1" marker-end="url(#arrow)"/>
+<line x1="272" y1="2204.0" x2="234" y2="2204.0" stroke="#55575c" stroke-width="1" marker-end="url(#arrow)"/>
+<line x1="272" y1="2708.0" x2="234" y2="2708.0" stroke="#c6423c" stroke-width="1.2" marker-end="url(#arrow-critical)"/>
+<path d="M 152 2740 V 3110.0 A 8 8 0 0 0 160 3118.0 H 270" fill="none" stroke="#55575c" stroke-width="1" marker-end="url(#arrow)"/>
+<path d="M 72 2204.0 H 60 A 8 8 0 0 0 52 2212.0 V 3130.0 A 8 8 0 0 0 60 3138.0 H 270" fill="none" stroke="#55575c" stroke-width="1" marker-end="url(#arrow)"/>
+<rect x="400.0" y="2450.0" width="23.3" height="12" fill="#ffffff"/>
+<text x="403.0" y="2459.0" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="8" font-weight="600" fill="#55575c" letter-spacing="0.08em" text-anchor="start">NÃO</text>
+<rect x="400.0" y="2766.0" width="23.3" height="12" fill="#ffffff"/>
+<text x="403.0" y="2775.0" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="8" font-weight="600" fill="#55575c" letter-spacing="0.08em" text-anchor="start">NÃO</text>
+<rect x="240.4" y="2186.0" width="23.3" height="12" fill="#ffffff"/>
+<text x="252.0" y="2195.0" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="8" font-weight="600" fill="#55575c" letter-spacing="0.08em" text-anchor="middle">SIM</text>
+<rect x="240.4" y="2690.0" width="23.3" height="12" fill="#ffffff"/>
+<text x="252.0" y="2699.0" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="8" font-weight="600" fill="#55575c" letter-spacing="0.08em" text-anchor="middle">SIM</text>
+<rect x="272" y="48" width="240" height="56" rx="2" fill="#ffffff"/>
+<rect x="272" y="48" width="240" height="56" rx="2" fill="#ffffff" stroke="#0a0a0a" stroke-width="1"/>
+<rect x="284" y="60" width="16" height="16" fill="#0a0a0a"/><text x="292" y="71.5" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="9" font-weight="700" fill="#ffffff" text-anchor="middle">1</text>
+<text x="308" y="72" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="600" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Lista de ETFs</text>
+<text x="308" y="88" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="10" font-weight="400" fill="#55575c" text-anchor="start" style="white-space:pre">site da B3: CNPJ, ticker e ISIN</text>
+<rect x="272" y="144" width="240" height="56" rx="2" fill="#ffffff"/>
+<rect x="272" y="144" width="240" height="56" rx="2" fill="#ffffff" stroke="#0a0a0a" stroke-width="1"/>
+<rect x="284" y="156" width="16" height="16" fill="#0a0a0a"/><text x="292" y="167.5" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="9" font-weight="700" fill="#ffffff" text-anchor="middle">2</text>
+<text x="308" y="168" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="600" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Fundo e classe</text>
+<text x="308" y="184" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="10" font-weight="400" fill="#55575c" text-anchor="start" style="white-space:pre">CVM: cadastro e situação</text>
+<rect x="272" y="356" width="240" height="56" rx="2" fill="#ffffff"/>
+<rect x="272" y="356" width="240" height="56" rx="2" fill="#ffffff" stroke="#0a0a0a" stroke-width="1"/>
+<rect x="284" y="368" width="16" height="16" fill="#0a0a0a"/><text x="292" y="379.5" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="9" font-weight="700" fill="#ffffff" text-anchor="middle">3</text>
+<text x="308" y="380" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="600" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Dados da ANBIMA</text>
+<text x="308" y="396" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="10" font-weight="400" fill="#55575c" text-anchor="start" style="white-space:pre">códigos, nomes, taxa, tributação</text>
+<rect x="272" y="452" width="240" height="56" rx="2" fill="#ffffff"/>
+<rect x="272" y="452" width="240" height="56" rx="2" fill="#ffffff" stroke="#0a0a0a" stroke-width="1"/>
+<rect x="284" y="464" width="16" height="16" fill="#0a0a0a"/><text x="292" y="475.5" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="9" font-weight="700" fill="#ffffff" text-anchor="middle">4</text>
+<text x="308" y="476" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="600" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Leitura do regulamento</text>
+<text x="308" y="492" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="10" font-weight="400" fill="#55575c" text-anchor="start" style="white-space:pre">benchmark e taxa que faltam</text>
+<rect x="272" y="720" width="240" height="68" rx="2" fill="#ffffff"/>
+<rect x="272" y="720" width="240" height="68" rx="2" fill="#ffffff" stroke="#0a0a0a" stroke-width="1"/>
+<rect x="284" y="732" width="16" height="16" fill="#0a0a0a"/><text x="292" y="743.5" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="9" font-weight="700" fill="#ffffff" text-anchor="middle">5</text>
+<text x="308" y="744" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="600" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Classificação pelos nomes</text>
+<text x="308" y="760" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="10" font-weight="400" fill="#55575c" text-anchor="start" style="white-space:pre">do índice e do ETF: estratégia,</text>
+<text x="308" y="774" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="10" font-weight="400" fill="#55575c" text-anchor="start" style="white-space:pre">foco e Classificação Patrimonial</text>
+<rect x="72" y="720" width="160" height="64" rx="2" fill="#ffffff"/>
+<rect x="72" y="720" width="160" height="64" rx="2" fill="#f9c900" stroke="#0a0a0a" stroke-width="1.2"/>
+<text x="84" y="742" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="700" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Planilha da casa</text>
+<text x="84" y="758" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="10" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Classificação XP e</text>
+<text x="84" y="772" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="10" font-weight="400" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Risco Gênio, à mão</text>
+<polygon points="392,2160 512.0,2204.0 392,2248 272.0,2204.0" fill="#ffffff"/>
+<polygon points="392,2160 512.0,2204.0 392,2248 272.0,2204.0" fill="#ffffff" stroke="#0a0a0a" stroke-width="1"/>
+<rect x="335" y="2196.0" width="16" height="16" fill="#0a0a0a"/><text x="343" y="2207.5" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="9" font-weight="700" fill="#ffffff" text-anchor="middle">6</text>
+<text x="357" y="2208.0" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="600" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Já cadastrado?</text>
+<rect x="72" y="2172" width="160" height="64" rx="2" fill="#ffffff"/>
+<rect x="72" y="2172" width="160" height="64" rx="2" fill="#f6f6f4" stroke="#55575c" stroke-width="1"/>
+<text x="84" y="2194" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="600" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Atualização</text>
+<text x="84" y="2210" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="10" font-weight="400" fill="#55575c" text-anchor="start" style="white-space:pre">só os campos que mudaram</text>
+<text x="84" y="2224" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="10" font-weight="400" fill="#55575c" text-anchor="start" style="white-space:pre">e a troca de ticker</text>
+<polygon points="392,2664 512.0,2708.0 392,2752 272.0,2708.0" fill="#ffffff"/>
+<polygon points="392,2664 512.0,2708.0 392,2752 272.0,2708.0" fill="#ffffff" stroke="#0a0a0a" stroke-width="1"/>
+<rect x="323" y="2700.0" width="16" height="16" fill="#0a0a0a"/><text x="331" y="2711.5" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="9" font-weight="700" fill="#ffffff" text-anchor="middle">7</text>
+<text x="345" y="2712.0" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="600" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Tem impedimento?</text>
+<rect x="72" y="2676" width="160" height="64" rx="2" fill="#ffffff"/>
+<rect x="72" y="2676" width="160" height="64" rx="2" fill="#ffffff" stroke="#c6423c" stroke-width="1.2"/>
+<text x="84" y="2698" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="600" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Impedidos</text>
+<text x="84" y="2714" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="10" font-weight="400" fill="#55575c" text-anchor="start" style="white-space:pre">aba Impedidos, com o</text>
+<text x="84" y="2728" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="10" font-weight="400" fill="#55575c" text-anchor="start" style="white-space:pre">motivo de cada um</text>
+<rect x="272" y="2792" width="240" height="64" rx="2" fill="#ffffff"/>
+<rect x="272" y="2792" width="240" height="64" rx="2" fill="#f6f6f4" stroke="#55575c" stroke-width="1"/>
+<text x="284" y="2814" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="600" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Novo cadastro</text>
+<text x="284" y="2830" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="10" font-weight="400" fill="#55575c" text-anchor="start" style="white-space:pre">aba Novos cadastros</text>
+<text x="284" y="2844" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="10" font-weight="400" fill="#55575c" text-anchor="start" style="white-space:pre">230 em 10/12/2026</text>
+<rect x="272" y="3100" width="240" height="56" rx="2" fill="#ffffff"/>
+<rect x="272" y="3100" width="240" height="56" rx="2" fill="#ffffff" stroke="#0a0a0a" stroke-width="1"/>
+<rect x="284" y="3112" width="16" height="16" fill="#0a0a0a"/><text x="292" y="3123.5" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="9" font-weight="700" fill="#ffffff" text-anchor="middle">8</text>
+<text x="308" y="3124" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" font-weight="600" fill="#0a0a0a" text-anchor="start" style="white-space:pre">Planilhas e relatório</text>
+<text x="308" y="3140" font-family="'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="10" font-weight="400" fill="#55575c" text-anchor="start" style="white-space:pre">principal e XP, 10 abas cada</text>
+</svg>
+    </div>
+
+    <p class="source">Fonte: código e regras do projeto cadastro-listados, arquivos <a href="../regras.toml">regras.toml</a> e <a href="racional-classificacao.md">docs/racional-classificacao.md</a>, e rodada de 10/12/2026, com as leituras de regulamento feitas até essa data. Nota: a origem de cada uma das 58 colunas do cadastro está na aba Dicionário da planilha.</p>
+  </div>
+</body>
+</html>

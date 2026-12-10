@@ -3,8 +3,9 @@
 Saem daqui: os novos cadastros, as atualizacoes campo a campo, as trocas de
 ticker e as desativacoes. Tres cuidados valem para tudo:
 - valor novo vazio nunca apaga valor cadastrado;
-- desativacao por ausencia so sai com o arquivo de instrumentos final e todas
-  as fontes respondendo, e nunca em massa (trava de `limite_desativacoes`);
+- desativacao por ausencia so sai com a lista de fundos e a base de ISIN do
+  site da B3 baixadas hoje e todas as fontes respondendo, e nunca em massa
+  (trava de `limite_desativacoes`);
 - o que falta em um ativo ja cadastrado e aviso, nao impedimento.
 """
 from __future__ import annotations
@@ -44,11 +45,14 @@ class Evidencias:
     """O que as fontes dizem de um ativo que esta na base e nao esta no universo de hoje."""
     registro: cvm.Registro | None = None
     fotos: list[anbima.Foto] = field(default_factory=list)
-    tickers_b3: set[str] = field(default_factory=set)   # todo ticker do arquivo de instrumentos, de qualquer categoria
+    tickers_b3: set[str] = field(default_factory=set)   # tickers dos fundos da lista do site da B3
+    # ISINs de cota ativos na base de ISIN do site, de fundo listado ou nao. Em 10/12/2026, 8 ETFs
+    # negociados (USDB11, BNDX11...) estavam fora da lista de fundos: e o ISIN ativo que os segura em
+    # "conferir" em vez de "desativar".
     isins_b3: set[str] = field(default_factory=set)
     siglas_listadas: set[str] = field(default_factory=set)
-    dia_do_arquivo: str = ""
-    por_ausencia: bool = False    # arquivo de instrumentos final e todas as fontes respondendo
+    dia_da_b3: str = ""           # dia da lista de fundos do site da B3
+    por_ausencia: bool = False    # lista de fundos e base de ISIN de hoje, e todas as fontes respondendo
     sem_ausencia: str = ""        # por que a ausencia nao vale como evidencia nesta execucao
 
     def encerramento(self, b: dict) -> tuple[str, str, str]:
@@ -68,7 +72,7 @@ class Evidencias:
         return "", "", ""
 
     def na_b3(self, b: dict) -> bool:
-        """O ticker ou o ISIN ainda estao no arquivo de instrumentos, ou a sigla ainda esta entre os fundos listados."""
+        """O ticker ou a sigla ainda estao na lista de fundos do site da B3, ou o ISIN segue ativo na base de ISIN."""
         ticker, isin = util.texto(b.get("ticker")).upper(), util.texto(b.get("isin")).upper()
         return ticker in self.tickers_b3 or isin in self.isins_b3 or (bool(ticker) and ticker[:4] in self.siglas_listadas)
 
@@ -165,8 +169,8 @@ def comparar(linhas: list[Linha], base: internos.Base, evidencias: Evidencias, r
             resultado.acoes.append({
                 **_identidade(linha.completo()), "acao": ALTERAR_TICKER, "ticker": util.texto(b.get("ticker")).upper(),
                 "para": linha.valores["ticker"],
-                "motivo": f"mesma classe (casada por {regra}); o ticker negociado na B3 é outro",
-                "evidencia": "B3, arquivo de instrumentos", "data": evidencias.dia_do_arquivo, "xp": bool(linha.xp)})
+                "motivo": f"mesma classe (casada por {regra}); o ticker no site da B3 é outro",
+                "evidencia": "B3, site: detalhe do fundo listado", "data": evidencias.dia_da_b3, "xp": bool(linha.xp)})
         if regra == "ISIN, com CNPJ diferente":
             linha.ocorrencias.append(Ocorrencia(AVISO, "CNPJ diferente do cadastrado", "o ISIN é o mesmo da base, mas o CNPJ da "
                                                 f"classe mudou (base: {util.cnpj_mascara(_cnpj_do_grupo(b)) or 'vazio'})", "classe_cnpj"))
@@ -221,17 +225,17 @@ def _desativar(resultado: Resultado, sobras: list[dict], base: internos.Base, ev
             candidatas.append({**identidade, "acao": CONFERIR, "para": "", "xp": xp, "evidencia": "", "data": "",
                                "motivo": "cadastrado e fora do universo de hoje; sem Tipo de Produto na base, não é desativado por ausência"})
         elif evidencias.na_b3(b):
-            candidatas.append({**identidade, "acao": CONFERIR, "para": "", "xp": xp, "data": evidencias.dia_do_arquivo,
-                               "evidencia": "B3, arquivo de instrumentos e fundos listados",
-                               "motivo": "cadastrado e fora do universo de hoje, mas o ticker, o ISIN ou a sigla ainda estão na B3 "
-                                         "(cota ainda sem negociação, ou de outro tipo de produto)"})
+            candidatas.append({**identidade, "acao": CONFERIR, "para": "", "xp": xp, "data": evidencias.dia_da_b3,
+                               "evidencia": "B3, site: fundos listados e base de ISIN",
+                               "motivo": "cadastrado e fora do universo de hoje, mas a sigla ou o ticker ainda estão na lista de "
+                                         "fundos do site da B3 (em outro tipo de produto), ou o ISIN segue ativo na base de ISIN"})
         elif not evidencias.por_ausencia:
             candidatas.append({**identidade, "acao": CONFERIR, "para": "", "xp": xp, "evidencia": "", "data": "",
                                "motivo": f"saiu da B3, mas a ausência não vale nesta execução: {evidencias.sem_ausencia}"})
         else:
-            candidatas.append({**identidade, "acao": DESATIVAR, "para": "", "xp": xp, "data": evidencias.dia_do_arquivo,
-                               "evidencia": "B3, arquivo de instrumentos e fundos listados",
-                               "motivo": "ticker e ISIN fora do arquivo de instrumentos e da lista de fundos da B3"})
+            candidatas.append({**identidade, "acao": DESATIVAR, "para": "", "xp": xp, "data": evidencias.dia_da_b3,
+                               "evidencia": "B3, site: fundos listados e base de ISIN",
+                               "motivo": "fora da lista de fundos do site da B3 e ISIN fora da base de ISIN (ou inativo)"})
     desativar = Counter(util.chave_texto(c["produto"]) for c in candidatas if c["acao"] == DESATIVAR)
     for produto, quantas in desativar.items():
         total = por_produto.get(produto, 0)

@@ -33,7 +33,7 @@ ASSUNTOS = {"indice": ("indice_por_llm", "Índice"), "taxa": ("taxa_por_llm", "T
 
 
 class SemUniverso(Exception):
-    """Sem o arquivo de instrumentos da B3 nao ha ticker nem ISIN: a execucao nao tem o que montar."""
+    """Sem a lista de fundos listados do site da B3 nao ha universo: a execucao nao tem o que montar."""
 
 
 @dataclass
@@ -46,31 +46,27 @@ class _Estado:
 # --- etapas --------------------------------------------------------------------------------------
 
 
-def _instrumentos(cfg, rede: Rede, hoje: date, estado: _Estado) -> tuple[dict, list[dict]]:
-    pasta, nome = cfg.pasta("dados") / "b3", "B3 · arquivo de instrumentos"
-    entrega = "ticker, ISIN, categoria e mercado de cada instrumento negociado"
+def _base_de_isin(cfg, rede: Rede, estado: _Estado) -> b3.BaseIsin | None:
+    pasta, nome = cfg.pasta("dados") / "b3", "B3 · base de ISIN (site)"
+    entrega = "o ISIN da cota de cada fundo listado: tipo CTF, ativo, com código de emissor igual à sigla do fundo"
+    status, detalhe = OK, "base geral do dia"
     try:
-        arquivo = b3.instrumentos(rede, pasta, hoje, cfg.fontes["janela_instrumentos_dias"], cfg.ligada("aceitar_arquivo_parcial_b3"))
-        status, detalhe = OK, f"arquivo {arquivo['status'].lower()}"
+        caminho = b3.baixar_base_de_isin(rede, pasta)
     except FonteIndisponivel as exc:
-        arquivo = b3.em_disco(pasta)
-        if arquivo is None:
-            estado.fontes.append(Fonte(nome, entrega, "", INDISPONIVEL, str(exc), b3.PAGINA_ARQUIVOS))
-            raise SemUniverso(f"a B3 não entregou o arquivo de instrumentos ({exc}) e não há arquivo em disco") from None
-        status, detalhe = PARCIAL, f"a B3 não respondeu hoje ({exc}); usado o arquivo final que estava em disco"
-        estado.sem_ausencia.append("o arquivo de instrumentos da B3 não foi baixado hoje")
-    if arquivo["status"] != "Final":
-        status = PARCIAL
-        estado.sem_ausencia.append("o arquivo de instrumentos é parcial")
-    if arquivo.get("parcial_mais_novo"):
-        detalhe += f"; o de {util.data_br(arquivo['parcial_mais_novo'])} ainda está parcial"
-    atraso = util.dias_uteis_entre(arquivo["dia"], hoje)
-    if atraso > cfg.fontes["alerta_instrumentos_dias_uteis"]:
-        detalhe += f"; {atraso} dias úteis de atraso"
-        estado.avisos.append(f"o arquivo de instrumentos final mais novo da B3 é de {util.data_br(arquivo['dia'])} ({atraso} dias úteis "
-                             "atrás): fundo listado depois dessa data sai impedido por “Sem ISIN”")
-    estado.fontes.append(Fonte(nome, entrega, arquivo["dia"].isoformat(), status, detalhe, b3.PAGINA_ARQUIVOS))
-    return arquivo, b3.ler_instrumentos(arquivo["caminho"])
+        caminho = b3.base_de_isin_em_disco(pasta)
+        status = PARCIAL if caminho else INDISPONIVEL
+        detalhe = f"o site não respondeu hoje ({exc})" + ("; usada a base que estava em disco" if caminho else "")
+        estado.sem_ausencia.append("a base de ISIN da B3 não foi baixada hoje")
+    base = None
+    if caminho is not None:
+        try:
+            base = b3.ler_base_de_isin(caminho)
+            detalhe += f"; {util.contagem(len(base.isins), 'ISIN de cota ativo', 'ISINs de cota ativos')}"
+        except FonteIndisponivel as exc:
+            status, detalhe = INDISPONIVEL, str(exc)
+            estado.sem_ausencia.append("a base de ISIN da B3 não pôde ser lida")
+    estado.fontes.append(Fonte(nome, entrega, base.data if base else "", status, detalhe, b3.PAGINA_ISIN))
+    return base
 
 
 def _cadastro_da_cvm(cfg, rede: Rede, hoje: date, estado: _Estado) -> cvm.Registro | None:
@@ -93,22 +89,28 @@ def _cadastro_da_cvm(cfg, rede: Rede, hoje: date, estado: _Estado) -> cvm.Regist
     return registro
 
 
-def _listados(cfg, rede: Rede, hoje: date, nome: str, produto: dict, estado: _Estado) -> dict[str, dict]:
-    pasta, rotulo = cfg.pasta("dados") / "b3", f"B3 · fundos listados ({nome})"
-    entrega = "sigla e CNPJ de cada fundo listado, por tipo: " + ", ".join(produto["tipos_b3"])
+def _listados(cfg, rede: Rede, hoje: date, nome: str, produto: dict, estado: _Estado) -> tuple[dict[str, dict], str]:
+    """(sigla -> fundo listado, dia da lista). Sem lista, nem a do disco, a execucao para (SemUniverso)."""
+    pasta, rotulo = cfg.pasta("dados") / "b3", f"B3 · fundos listados ({nome}, site)"
+    entrega = "os fundos listados, por tipo (" + ", ".join(produto["tipos_b3"]) + "), com CNPJ e ticker do detalhe de cada um"
     try:
-        listados = b3.fundos_listados(rede, pasta, produto["tipos_b3"], hoje, cfg.fontes["validade_listados_dias"])
+        listados = b3.fundos_listados(rede, pasta, produto["tipos_b3"], hoje, cfg.fontes["validade_listados_dias"],
+                                      cfg.fontes["validade_detalhe_dias"])
+        dia = b3.data_dos_listados(pasta, produto["tipos_b3"]) or hoje.isoformat()
         sem_cnpj = sum(1 for f in listados.values() if not f.get("cnpj"))
-        detalhe = util.contagem(len(listados), "fundo", "fundos") + (f"; {sem_cnpj} sem CNPJ no detalhe" if sem_cnpj else "")
-        estado.fontes.append(Fonte(rotulo, entrega, b3.data_dos_listados(pasta, produto["tipos_b3"]) or hoje.isoformat(),
-                                   PARCIAL if sem_cnpj else OK, detalhe, b3.PAGINA_LISTADOS))
+        sem_ticker = sum(1 for f in listados.values() if not f.get("ticker"))
+        detalhe = util.contagem(len(listados), "fundo", "fundos") + (f"; {sem_cnpj} sem CNPJ no detalhe" if sem_cnpj else "") \
+            + (f"; {sem_ticker} sem ticker no detalhe" if sem_ticker else "")
+        estado.fontes.append(Fonte(rotulo, entrega, dia, PARCIAL if sem_cnpj else OK, detalhe, b3.PAGINA_LISTADOS))
     except FonteIndisponivel as exc:
-        listados = b3.listados_em_disco(pasta, produto["tipos_b3"])
+        listados, dia = b3.listados_em_disco(pasta, produto["tipos_b3"]), ""
         estado.sem_ausencia.append("a lista de fundos da B3 não respondeu")
         estado.fontes.append(Fonte(rotulo, entrega, "", PARCIAL if listados else INDISPONIVEL,
-                                   f"a API não respondeu ({exc})" + ("; usada a lista que estava em disco" if listados else ""),
+                                   f"o site não respondeu ({exc})" + ("; usada a lista que estava em disco" if listados else ""),
                                    b3.PAGINA_LISTADOS))
-    return listados
+        if not listados:
+            raise SemUniverso(f"o site da B3 não entregou a lista de fundos listados de {nome} ({exc}) e não há lista em disco") from None
+    return listados, dia
 
 
 def _foto_da_anbima(cfg, sessao: anbima.Sessao | None, hoje: date, nome: str, produto: dict, procurados: set[str],
@@ -233,8 +235,8 @@ def executar(cfg, hoje: date, agora: datetime, dizer=print) -> tuple[Execucao, l
     rede, regras, estado = Rede(cfg.rede), Regras(cfg.regras), _Estado()
     dados = cfg.pasta("dados")
 
-    dizer("B3: arquivo de instrumentos...")
-    arquivo, instrumentos = _instrumentos(cfg, rede, hoje, estado)
+    dizer("B3: base de ISIN do site...")
+    isins = _base_de_isin(cfg, rede, estado)
     dizer("CVM: cadastro de fundo, classe e subclasse...")
     registro = _cadastro_da_cvm(cfg, rede, hoje, estado)
     sessao = None
@@ -258,17 +260,20 @@ def executar(cfg, hoje: date, agora: datetime, dizer=print) -> tuple[Execucao, l
     linhas: list[montagem.Linha] = []
     fotos: list[anbima.Foto] = []
     siglas_listadas: set[str] = set()
+    tickers_listados: set[str] = set()
+    dias_da_b3: list[str] = []
     for nome, produto in cfg.produtos.items():
-        dizer(f"{nome}: fundos listados na B3...")
-        base, ignorados = b3.ativos_base(instrumentos, set(produto["categorias_instrumento"]), produto["renda_fixa_t1"])
-        listados = _listados(cfg, rede, hoje, nome, produto, estado)
+        dizer(f"{nome}: fundos listados no site da B3...")
+        listados, dia_da_lista = _listados(cfg, rede, hoje, nome, produto, estado)
         siglas_listadas |= set(listados)
+        tickers_listados |= {f["ticker"] for f in listados.values() if f.get("ticker")}
+        dias_da_b3 += [dia_da_lista] if dia_da_lista else []
         dizer(f"{nome}: ANBIMA...")
-        procurados = universo.cnpjs_procurados(produto, listados, registro)
+        procurados = universo.cnpjs_procurados(listados, registro)
         foto, anbima_estado = _foto_da_anbima(cfg, sessao, hoje, nome, produto, procurados, estado)
         if foto is not None:
             fotos.append(foto)
-        ativos, funil = universo.montar(nome, produto, base, listados, registro, foto, arquivo["dia"].isoformat())
+        ativos = universo.montar(nome, produto, listados, isins, registro, foto)
         motivos: dict[str, dict[str, str]] = {"indice": {}, "taxa": {}}
         pasta_regulamentos = dados / "regulamentos"
         if cliente is not None and cfg.ligada("indice_por_llm"):
@@ -291,15 +296,13 @@ def executar(cfg, hoje: date, agora: datetime, dizer=print) -> tuple[Execucao, l
                                  anbima_estado, cfg.ligada("taxa_do_regulamento"))
             casa = da_casa.de(ativo.ticker, ativo.isin, cnpj) if da_casa is not None else None
             linhas.append(montagem.montar_linha(ativo, produto, regras, casa, benchmark, anbima_estado, taxas, hoje))
-        fora = ignorados + Counter_de(funil, ("ainda sem negociação", "cota de outro tipo de fundo"))
         produtos.append(Produto(nome, produto["rotulo"], [
-            ("cotas-base no arquivo de instrumentos", len(base)),
-            ("já negociadas", sum(1 for i in base if i["negociado"])),
-            ("fundos listados na B3", len(listados)),
-            ("ativos no universo", len(ativos)),
+            ("fundos listados no site da B3 (ativos no universo)", len(ativos)),
+            ("com ticker no detalhe do fundo", sum(1 for a in ativos if a.ticker)),
+            ("com ISIN de cota na base de ISIN", sum(1 for a in ativos if a.isin)),
             ("ligados ao cadastro da CVM", sum(1 for a in ativos if a.classe is not None)),
             ("encontrados na ANBIMA", sum(1 for a in ativos if a.anb_classe is not None)),
-        ], fora))
+        ]))
 
     cnpjs_de_hoje = {l.ativo.cnpj_classe for l in linhas} - {""}
     cache = sum(1 for cnpj in cnpjs_de_hoje if indice.que_vale(leituras.de(cnpj)))
@@ -332,9 +335,8 @@ def executar(cfg, hoje: date, agora: datetime, dizer=print) -> tuple[Execucao, l
                                + ("; não existe" if base_interna.ausente else
                                   f"; {util.contagem(len(base_interna.linhas), 'linha', 'linhas')}")))
     evidencias = comparacao.Evidencias(
-        registro=registro, fotos=fotos, siglas_listadas=siglas_listadas, dia_do_arquivo=arquivo["dia"].isoformat(),
-        tickers_b3={(i.get("TckrSymb") or "").strip().upper() for i in instrumentos} - {""},
-        isins_b3={(i.get("ISIN") or "").strip().upper() for i in instrumentos} - {""},
+        registro=registro, fotos=fotos, siglas_listadas=siglas_listadas, tickers_b3=tickers_listados,
+        isins_b3=isins.isins if isins is not None else set(), dia_da_b3=min(dias_da_b3, default=""),
         por_ausencia=not estado.sem_ausencia, sem_ausencia="; ".join(dict.fromkeys(estado.sem_ausencia)))
     resultado = comparacao.comparar(linhas, base_interna, evidencias, regras, cfg.fontes["limite_desativacoes"], cfg.ligada("desativacoes"))
 
@@ -349,11 +351,6 @@ def executar(cfg, hoje: date, agora: datetime, dizer=print) -> tuple[Execucao, l
     execucao = Execucao(agora, dict(cfg.funcionalidades), estado.fontes, produtos, linhas, resultado, prestadores, benchmarks,
                         estado.avisos, leitura)
     return execucao, _gravar(cfg, execucao, hoje, completa=not estado.sem_ausencia, dizer=dizer)
-
-
-def Counter_de(contagem, chaves: tuple[str, ...]):
-    """So as chaves pedidas de um Counter (as que ficaram de fora do cadastro)."""
-    return type(contagem)({c: contagem[c] for c in chaves if contagem.get(c)})
 
 
 def _gravar(cfg, execucao: Execucao, hoje: date, completa: bool, dizer=print) -> list[tuple[Path, str]]:
@@ -425,13 +422,15 @@ def conferir(cfg, hoje: date, dizer=print) -> int:
     informar("Proxy", "OK", (f"[rede] proxy configurado" if cfg.rede.get("proxy") else
                              ("do sistema: " + ", ".join(sorted(proxies)) if proxies else "nenhum")))
 
-    def b3_arquivos() -> str:
-        resposta = rede.pedir("GET", b3.URL_TOKEN, params={"fileName": b3.ARQUIVO, "date": hoje.isoformat()}, ausente=(400, 404))
-        return "respondeu" + ("" if resposta else " (sem arquivo para hoje, o que é normal: a execução recua até o final mais novo)")
+    def b3_isin() -> str:
+        dado = b3._chamar(rede, b3.URL_ISIN, "GetTextDownload")
+        geral = (dado.get("geralPt") if isinstance(dado, dict) else None) or {}
+        gerada = util.data_br(util.texto(geral.get("dataGeracao"))[:10])
+        return f"base geral de {gerada} disponível" if gerada else "respondeu sem a base geral"
 
     def b3_listados() -> str:
         tipo = next(iter(cfg.produtos.values()))["tipos_b3"][0]
-        dado = b3._chamar(rede, "GetListFunds", {"language": "pt-br", "typeFund": tipo, "pageNumber": 1, "pageSize": 20})
+        dado = b3._chamar(rede, b3.URL_LISTADOS, "GetListFunds", {"language": "pt-br", "typeFund": tipo, "pageNumber": 1, "pageSize": 20})
         return f"{len((dado or {}).get('results') or [])} fundos na primeira página de {tipo}"
 
     def cvm_dados() -> str:
@@ -439,8 +438,8 @@ def conferir(cfg, hoje: date, dizer=print) -> int:
         with resposta:
             return "respondeu" if resposta.read(4)[:2] == b"PK" else "respondeu, mas não com um zip"
 
-    testar("B3 · arquivo de instrumentos", b3_arquivos)
-    testar("B3 · fundos listados", b3_listados)
+    testar("B3 · fundos listados (site)", b3_listados)
+    testar("B3 · base de ISIN (site)", b3_isin)
     testar("CVM · dados abertos", cvm_dados)
 
     if not cfg.ligada("anbima"):

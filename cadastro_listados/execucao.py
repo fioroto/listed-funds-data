@@ -36,7 +36,6 @@ class Produto:
     nome: str
     rotulo: str
     etapas: list[tuple[str, int]] = field(default_factory=list)   # o funil, em ordem
-    ignorados: Counter = field(default_factory=Counter)           # o que ficou fora, por motivo
 
 
 @dataclass

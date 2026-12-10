@@ -17,10 +17,9 @@ FUNCIONALIDADES = {
     "anbima": True, "classificacoes_da_casa": True, "indice_por_llm": False, "taxa_do_regulamento": True,
     "taxa_por_llm": False, "base_interna": True,
     "desativacoes": True, "prestadores": True, "benchmarks": True, "relatorio_xp": True,
-    "aceitar_arquivo_parcial_b3": False,
 }
 FONTES = {
-    "janela_instrumentos_dias": 45, "alerta_instrumentos_dias_uteis": 5, "validade_listados_dias": 7,
+    "validade_listados_dias": 7, "validade_detalhe_dias": 30,
     "validade_varredura_dias": 7, "limite_desativacoes": 0.10, "anbima_url": "https://api.anbima.com.br",
 }
 # segredo -> (variavel de ambiente, tabela e chave em credenciais.toml)
@@ -100,10 +99,9 @@ def _tabela(dado: dict, nome: str, padrao: dict, arquivo: str) -> dict:
 
 
 def _produto(nome: str, tabela: dict) -> dict:
-    for chave in ("tipos_b3", "categorias_instrumento"):
-        if not tabela.get(chave):
-            raise ErroDeConfiguracao(f"config.toml [produtos.{nome}]: falta {chave}")
-    produto = {"rotulo": nome, "renda_fixa_t1": False, "tipos_cvm": [], "tipos_anbima": [], "varrer_anbima": [],
+    if not tabela.get("tipos_b3"):
+        raise ErroDeConfiguracao(f"config.toml [produtos.{nome}]: falta tipos_b3")
+    produto = {"rotulo": nome, "tipos_cvm": [], "tipos_anbima": [], "varrer_anbima": [],
                "gestao_padrao": "", "obrigatorios": [], **tabela}
     desconhecidos = [c for c in produto["obrigatorios"] if c not in layout.POR_CHAVE]
     if desconhecidos:

@@ -170,9 +170,6 @@ def _aba_resumo(wb: Workbook, e: Execucao) -> None:
     for produto in e.produtos:
         linha = _tabela(ws, linha, [(f"Funil · {produto.rotulo} (todos os fundos)", 46), ("Quantidade", 14)],
                         [[etapa, n] for etapa, n in produto.etapas])
-        linha = _tabela(ws, linha, [(f"Fora do cadastro · {produto.rotulo}, por motivo", 46), ("Quantidade", 14)],
-                        [[motivo, n] for motivo, n in sorted(produto.ignorados.items(), key=lambda par: -par[1])],
-                        vazio="nada ficou de fora")
     linha = _tabela(ws, linha, [("Impedimentos, por motivo" + recorte, 46), ("Ativos", 14)],
                     [[titulo, n] for titulo, n in e.por_ocorrencia(IMPEDIMENTO)], vazio="nenhum impedimento")
     linha = _tabela(ws, linha, [("Avisos, por motivo" + recorte, 46), ("Ativos", 14)],

@@ -11,16 +11,13 @@ desativacoes = true                # aponta fundos encerrados e trocas de ticker
 prestadores = true                 # pre-cadastro: consulta administrador, gestora e auditor
 benchmarks = true                  # pre-cadastro: consulta o indice
 relatorio_xp = true                # fundos com administrador ou gestora XP saem em arquivo separado
-aceitar_arquivo_parcial_b3 = false # true usa o arquivo de instrumentos parcial e segura as desativacoes
 
 # --- Produtos: a importacao e habilitada por tipo, comecando por ETF ---------------------------
 
 [produtos.ETF]
 habilitado = true
 rotulo = "ETF"
-tipos_b3 = ["ETF", "ETF-RF", "ETF-CRIPTO", "ETF-FII"]
-categorias_instrumento = ["ETF EQUITIES", "ETF FOREIGN INDEX"]
-renda_fixa_t1 = true               # inclui FIXED INCOME TRADABLE INSTRUMENT T1 (ETF de renda fixa)
+tipos_b3 = ["ETF", "ETF-RF", "ETF-CRIPTO", "ETF-FII"]   # tipos da lista de fundos listados do site da B3
 tipos_cvm = ["FIIM"]
 tipos_anbima = ["ETF"]
 varrer_anbima = ["FIF"]            # tipos em que a ANBIMA guarda ETFs fora do tipo ETF (34 em 07/10/2026)
@@ -39,7 +36,6 @@ obrigatorios = ["fundo_cnpj", "fundo_razao_social", "administrador", "gestora",
 habilitado = false
 rotulo = "FII"
 tipos_b3 = ["FII"]
-categorias_instrumento = ["FUNDS"]
 tipos_cvm = ["FII"]
 tipos_anbima = ["FII"]
 obrigatorios = ["fundo_cnpj", "fundo_razao_social", "administrador", "gestora",
@@ -49,7 +45,6 @@ obrigatorios = ["fundo_cnpj", "fundo_razao_social", "administrador", "gestora",
 habilitado = false
 rotulo = "FIAgro"
 tipos_b3 = ["FIAGRO", "FIAGRO-FII", "FIAGRO-FIP"]
-categorias_instrumento = ["FUNDS"]
 tipos_cvm = ["FIAGRO"]
 tipos_anbima = ["FIAGRO"]
 obrigatorios = ["fundo_cnpj", "fundo_razao_social", "administrador", "gestora",
@@ -59,7 +54,6 @@ obrigatorios = ["fundo_cnpj", "fundo_razao_social", "administrador", "gestora",
 habilitado = false
 rotulo = "FI-Infra"
 tipos_b3 = ["FI-INFRA"]
-categorias_instrumento = ["FUNDS"]
 tipos_cvm = []                     # vazio = nao confere o tipo na CVM (a validar ao ligar)
 tipos_anbima = ["FIF"]
 obrigatorios = ["fundo_cnpj", "fundo_razao_social", "administrador", "gestora",
@@ -69,7 +63,6 @@ obrigatorios = ["fundo_cnpj", "fundo_razao_social", "administrador", "gestora",
 habilitado = false
 rotulo = "FIP"
 tipos_b3 = ["FIP"]
-categorias_instrumento = ["FUNDS"]
 tipos_cvm = ["FIP"]
 tipos_anbima = ["FIP"]
 obrigatorios = ["fundo_cnpj", "fundo_razao_social", "administrador", "gestora",
@@ -79,7 +72,6 @@ obrigatorios = ["fundo_cnpj", "fundo_razao_social", "administrador", "gestora",
 habilitado = false
 rotulo = "FIDC"
 tipos_b3 = ["FIDC"]
-categorias_instrumento = ["FUNDS"]
 tipos_cvm = ["FIDC"]
 tipos_anbima = ["FIDC"]
 obrigatorios = ["fundo_cnpj", "fundo_razao_social", "administrador", "gestora",
@@ -88,9 +80,8 @@ obrigatorios = ["fundo_cnpj", "fundo_razao_social", "administrador", "gestora",
 # --- Fontes e rede -------------------------------------------------------------------------------
 
 [fontes]
-janela_instrumentos_dias = 45      # ate onde recuar atras do arquivo de instrumentos final
-alerta_instrumentos_dias_uteis = 5 # acima disso o relatorio avisa que o arquivo esta atrasado
-validade_listados_dias = 7         # lista de fundos listados da B3
+validade_listados_dias = 7         # lista de fundos listados do site da B3
+validade_detalhe_dias = 30         # detalhe de cada fundo (CNPJ e ticker); sem ticker, pede de novo a cada lista
 validade_varredura_dias = 7        # varredura dos tipos de varrer_anbima
 limite_desativacoes = 0.10         # acima dessa fracao da base, nenhuma desativacao sai
 anbima_url = "https://api.anbima.com.br"

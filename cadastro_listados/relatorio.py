@@ -158,8 +158,9 @@ def _paineis(e: Execucao, arquivos: list[tuple[str, str]]) -> str:
                                      util.data_br(a["data"])] for a in r.acoes], vazio="Nenhuma desativação nem troca de ticker.")
                            + '<details class="como-ler"><summary>Como ler</summary><ul>'
                              "<li>Desativar: a CVM mostra o fundo ou a classe cancelado ou em liquidação, a ANBIMA mostra o encerramento, "
-                             "ou o ticker e o ISIN saíram da B3.</li>"
-                             "<li>A ausência na B3 só vale com o arquivo de instrumentos final e todas as fontes respondendo.</li>"
+                             "ou o fundo saiu da lista de fundos listados do site da B3 e o ISIN saiu da base de ISIN.</li>"
+                             "<li>A ausência na B3 só vale com a lista de fundos e a base de ISIN baixadas hoje e todas as fontes "
+                             "respondendo.</li>"
                              "<li>Conferir: está na base e fora do universo de hoje, sem evidência de encerramento.</li></ul></details>"))
     por_motivo = (_tabela(["Impedimento", "Ativos"], [[t, _n(n)] for t, n in e.por_ocorrencia(IMPEDIMENTO)], (1,), "Nenhum impedimento.")
                   + "<h3>Avisos</h3>" + _tabela(["Aviso", "Ativos"], [[t, _n(n)] for t, n in e.por_ocorrencia(AVISO)], (1,), "Nenhum aviso.")
@@ -183,12 +184,9 @@ def _paineis(e: Execucao, arquivos: list[tuple[str, str]]) -> str:
                                     for l in sorted(xp, key=lambda l: l.rotulo)], vazio="Nenhum fundo XP nesta execução.")))
     funis = ""
     for produto in e.produtos:
-        funis += (f"<h3>{_e(produto.rotulo)}</h3>" + _tabela(["Etapa", "Quantidade"], [[t, _n(n)] for t, n in produto.etapas], (1,))
-                  + _tabela(["Fora do cadastro, por motivo", "Quantidade"],
-                            [[m, _n(n)] for m, n in sorted(produto.ignorados.items(), key=lambda par: -par[1])], (1,),
-                            "Nada ficou de fora."))
-    paineis.append(_painel("funil", "Funil e o que ficou de fora", "Do arquivo de instrumentos da B3 ao cadastro; recibos, direitos e "
-                           "lotes não são cadastrados.", funis))
+        funis += f"<h3>{_e(produto.rotulo)}</h3>" + _tabela(["Etapa", "Quantidade"], [[t, _n(n)] for t, n in produto.etapas], (1,))
+    paineis.append(_painel("funil", "Funil", "Da lista de fundos listados do site da B3 ao cadastro: todo fundo da lista entra, "
+                           "negociado ou não.", funis))
     avisos = e.avisos + r.avisos
     paineis.append(_painel("fontes", "Fontes e avisos da execução", f"{util.contagem(len(avisos), 'aviso', 'avisos')}.",
                            _tabela(["Fonte", "O que entrega", "Data do dado", "Status", "Detalhe"],

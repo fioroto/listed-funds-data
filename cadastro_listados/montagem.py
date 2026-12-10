@@ -160,7 +160,7 @@ def montar_linha(ativo: Ativo, cfg: dict, regras: Regras, da_casa: dict, benchma
     casa = da_casa or {}
     linha.classificacao = regras.classificar([linha.valores["benchmark"], linha.valores["classe_razao_social"],
                                               linha.valores["nome_comercial_classe"], ativo.nome_b3],
-                                             linha.valores["tipo_anbima"], ativo.categoria_b3, ativo.tipo_b3, hoje)
+                                             linha.valores["tipo_anbima"], ativo.tipo_b3, hoje)
     por("classificacao_patrimonial", (util.texto(casa.get("classificacao_patrimonial")), "classificações da casa"),
         (linha.classificacao.fator, "regra"), conferir=True)
     if linha.origens["classificacao_patrimonial"] == "classificações da casa" \
@@ -215,8 +215,6 @@ def _ocorrencias(linha: Linha, cfg: dict, regras: Regras, taxas: dict, benchmark
         ocorrer(AVISO, titulo, motivo, "benchmark", benchmark.get("fonte", ""))
     # Um campo obrigatorio vazio que ja tem ocorrencia propria nao e repetido.
     explicados = {o.campo for o in linha.ocorrencias if o.gravidade == IMPEDIMENTO}
-    if "isin" in explicados:
-        explicados.add("ticker")  # fora do arquivo de instrumentos faltam os dois, pelo mesmo motivo
     sem_base = not ligado or anbima_estado == "indisponivel" or (anbima_estado == "ok" and ativo.anb_classe is None)
     for campo in obrigatorios:
         if valores.get(campo) in ("", None) and campo not in explicados:

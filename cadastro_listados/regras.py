@@ -59,7 +59,6 @@ class Classificacao:
 class _RegraDeEstrategia:
     padrao: re.Pattern | None
     tipo_anbima: str
-    categoria_b3: str
     tipo_b3: str
     fator: str
     estrategia: str
@@ -68,13 +67,13 @@ class _RegraDeEstrategia:
     unico: str
     foco: str
 
-    def casa(self, alvo: str, tipo_anbima: str, categoria_b3: str, tipo_b3: str) -> bool:
-        if self.padrao is None and not (self.tipo_anbima or self.categoria_b3 or self.tipo_b3):
+    def casa(self, alvo: str, tipo_anbima: str, tipo_b3: str) -> bool:
+        if self.padrao is None and not (self.tipo_anbima or self.tipo_b3):
             return False  # regra sem condicao nenhuma nao classifica
         if self.padrao is not None and not self.padrao.search(alvo):
             return False
         return all(not esperado or esperado == visto for esperado, visto in
-                   ((self.tipo_anbima, tipo_anbima), (self.categoria_b3, categoria_b3), (self.tipo_b3, tipo_b3)))
+                   ((self.tipo_anbima, tipo_anbima), (self.tipo_b3, tipo_b3)))
 
 
 def informado(valor) -> str:
@@ -158,9 +157,13 @@ class Regras:
             raise ErroDeConfiguracao(f"regras.toml {onde}: falta o fator e a estratégia")
         if any(nomes[1:]) and not nomes[0]:
             raise ErroDeConfiguracao(f"regras.toml {onde}: curto, longo e unico pedem a estratégia de quando o prazo não aparece")
+        if regra.get("categoria_b3"):
+            # A categoria vinha do arquivo de instrumentos, que saiu em 10/12/2026: a B3 vem so do site.
+            raise ErroDeConfiguracao(f"regras.toml {onde}: categoria_b3 não tem mais fonte (a B3 vem só do site); "
+                                     "use tipo_b3, tipo_anbima ou padrao")
         padrao = _compilar(regra["padrao"], onde) if regra.get("padrao") else None
-        return _RegraDeEstrategia(padrao, util.chave_texto(regra.get("tipo_anbima")), util.chave_texto(regra.get("categoria_b3")),
-                                  util.chave_texto(regra.get("tipo_b3")), fator, *nomes, util.texto(regra.get("foco")))
+        return _RegraDeEstrategia(padrao, util.chave_texto(regra.get("tipo_anbima")), util.chave_texto(regra.get("tipo_b3")),
+                                  fator, *nomes, util.texto(regra.get("foco")))
 
     # --- XP --------------------------------------------------------------------------------------
 
@@ -202,7 +205,7 @@ class Regras:
         return {"tipo": tipo, "ir": descricao.get("ir", ""), "iof": descricao.get("iof", ""), "origem": origem,
                 "validado": bool(descricao.get("validado", False)) if descricao else True}
 
-    def classificar(self, textos: list[str], tipo_anbima: str = "", categoria_b3: str = "", tipo_b3: str = "",
+    def classificar(self, textos: list[str], tipo_anbima: str = "", tipo_b3: str = "",
                     hoje: date | None = None) -> Classificacao:
         """Fator de risco, estrategia e foco pela primeira regra que casar (ver regras.toml).
 
@@ -211,9 +214,9 @@ class Regras:
         2026 e sera curto em 2028).
         """
         alvo = para_regra(*textos)
-        tipo, categoria, da_b3 = util.chave_texto(tipo_anbima), util.chave_texto(categoria_b3), util.chave_texto(tipo_b3)
+        tipo, da_b3 = util.chave_texto(tipo_anbima), util.chave_texto(tipo_b3)
         for regra in self.estrategias:
-            if not regra.casa(alvo, tipo, categoria, da_b3):
+            if not regra.casa(alvo, tipo, da_b3):
                 continue
             estrategia = regra.estrategia
             if regra.curto or regra.longo or regra.unico:

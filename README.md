@@ -2,7 +2,7 @@
 
 Gera a planilha de cadastro de ETFs e, depois, dos demais fundos listados (FII, FIAgro, FI-Infra, FIP, FIDC) no layout do sistema interno: o que é novo, o que mudou, o que deve ser desativado ou ter o ticker alterado, e o que está impedido de subir.
 
-A única etapa manual são duas classificações da casa, Classificação XP e Risco Gênio. A Classificação Patrimonial (fator de risco) e a Estratégia saem por regra, com o racional em [docs/racional-classificacao.md](docs/racional-classificacao.md); a casa só troca o fator de um ativo quando quiser. Todo o resto vem das fontes: [B3](https://arquivos.b3.com.br/tabelas/InstrumentsConsolidated), [CVM](https://dados.cvm.gov.br/dataset/fi-cad), [ANBIMA](https://developers.anbima.com.br/pt/swagger-de-fundos-v2-rcvm-175/) e o regulamento do fundo.
+A única etapa manual são duas classificações da casa, Classificação XP e Risco Gênio. A Classificação Patrimonial (fator de risco) e a Estratégia saem por regra, com o racional em [docs/racional-classificacao.md](docs/racional-classificacao.md); a casa só troca o fator de um ativo quando quiser. Todo o resto vem das fontes: [B3, site de fundos listados](https://sistemaswebb3-listados.b3.com.br/fundsListedPage/), [CVM](https://dados.cvm.gov.br/dataset/fi-cad), [ANBIMA](https://developers.anbima.com.br/pt/swagger-de-fundos-v2-rcvm-175/) e o regulamento do fundo.
 
 ## Como rodar
 
@@ -56,36 +56,51 @@ Em `saidas/`, a cada execução:
 | Dicionário | Cada coluna: fonte principal, reserva, regra e o que acontece quando falta |
 | Fontes | Cada fonte com link, data do dado e status |
 
-## Resultado medido em 08/12/2026 (ETF)
+## Resultado medido em 10/12/2026 (ETF)
 
 | Etapa | Quantidade | Fonte |
 |---|---|---|
-| Cotas-base de ETF no arquivo de instrumentos final de 11/11/2026 | 266 | [B3, arquivo de instrumentos](https://arquivos.b3.com.br/tabelas/InstrumentsConsolidated) |
-| Já negociadas | 239 | idem |
-| Fundos listados (ETF, ETF-RF, ETF-CRIPTO, ETF-FII), todos com CNPJ | 249 | [B3, fundos listados](https://sistemaswebb3-listados.b3.com.br/fundsListedPage/) |
-| Ativos no universo | 252 | 239 negociados + 13 listados depois de 11/11/2026 |
-| Ligados ao cadastro da CVM | 252 | [CVM, registro_fundo_classe](https://dados.cvm.gov.br/dataset/fi-cad) de 08/12/2026 |
-| Encontrados na ANBIMA | 237 | [ANBIMA, API de Fundos v2](https://developers.anbima.com.br/pt/swagger-de-fundos-v2-rcvm-175/) em 08/12/2026 |
-| Novos cadastros (sem impedimento) | 234 | execução de 08/12/2026, refeita em 09/12/2026 com as leituras de regulamento desse dia e sem base interna: 206 no arquivo principal e 28 no arquivo XP |
-| Impedidos | 18 | idem |
-| Fundos XP (gestora XP Allocation) | 33 | idem: 28 novos e 5 impedidos |
+| Fundos listados (ETF, ETF-RF, ETF-CRIPTO, ETF-FII), todos com CNPJ: os ativos do universo | 252 | [B3, fundos listados (site)](https://sistemaswebb3-listados.b3.com.br/fundsListedPage/) em 10/12/2026 |
+| Com ticker no detalhe do fundo | 243 | idem |
+| Com ISIN de cota na base de ISIN | 252 | [B3, base de ISIN (site)](https://sistemaswebb3-listados.b3.com.br/isinPage/), gerada em 10/12/2026 |
+| Ligados ao cadastro da CVM | 252 | [CVM, registro_fundo_classe](https://dados.cvm.gov.br/dataset/fi-cad) de 10/12/2026 |
+| Encontrados na ANBIMA | 232 | [ANBIMA, API de Fundos v2](https://developers.anbima.com.br/pt/swagger-de-fundos-v2-rcvm-175/) em 10/12/2026 |
+| Novos cadastros (sem impedimento) | 230 | execução de 10/12/2026, sem base interna: 200 no arquivo principal e 30 no arquivo XP |
+| Impedidos | 22 | idem: 19 no principal e 3 no XP |
+| Fundos XP (gestora XP Allocation) | 33 | idem: 30 novos e 3 impedidos |
 
-| Campo | De onde veio, nos 252 ativos de 08/12/2026 |
+| Campo | De onde veio, nos 252 ativos de 10/12/2026 |
 |---|---|
-| Taxa Global | ANBIMA 165 · regulamento 82 · sem taxa 5 (todas escalonadas) |
-| Benchmark | regulamento (leituras em cache) 252 |
+| Taxa Global | ANBIMA 164 · regulamento 82 · sem taxa 6, todas por faixa de patrimônio (BOVX11, NBIT11, PFJR11, PHIP11, WEJR11 e TRJR) |
+| Benchmark | regulamento (leituras em cache) 252 · sem benchmark 0 |
 
-Impedimentos de 08/12/2026, em ativos (um ativo pode ter mais de um): fora da ANBIMA, 15; sem ISIN (listado depois do arquivo de instrumentos), 13. Taxa e benchmark ausentes não impedem mais o ETF (ver Taxa e benchmark que faltam): dos 234 novos cadastros, 5 saem sem taxa (NBIT11, PFJR11, PHIP11, WEJR11 e BOVX11, com taxa por faixa de patrimônio) e nenhum sem benchmark.
+Impedimentos de 10/12/2026, em ativos (um ativo pode ter mais de um): fora da ANBIMA, 20; sem ticker, 9. Taxa e benchmark ausentes não impedem o ETF (ver Taxa e benchmark que faltam): dos 230 novos cadastros, 5 saem sem taxa (NBIT11, PFJR11, PHIP11, WEJR11 e BOVX11, com taxa por faixa de patrimônio), e nenhum sem benchmark.
 
-- Os 15 fora da ANBIMA foram procurados em 08/12/2026 nas listas de ETF, FIF, FII, FIDC, FIP, FIAGRO e OFFSHORE da API: não estão em nenhuma. Doze deles são fundos listados de outubro de 2026 para cá.
+- Sem ticker: BIMA, DORO, EETH, LIQI, MARG, MOND, PRNX, TRJR e TSOU. O detalhe desses fundos no site da B3 não traz o código de negociação, e o ticker é identificador, então impede. EETH11 e MARG11 estavam no universo de 08/12/2026 como já negociados (o EETH11 sem negócio desde 11/11/2026), mas em 10/12/2026 o site não informava o código deles.
+- Fora da ANBIMA: os 15 de 08/12/2026, procurados nesse dia nas listas de ETF, FIF, FII, FIDC, FIP, FIAGRO e OFFSHORE da API, sem achado (12 deles listados de outubro de 2026 para cá), e 5 dos que entraram em 10/12/2026: DORO, LIQI, MOND, NOVO11 e TRJR.
+- MOND, NOVO11 e POWR11 entraram sem regra que achasse as palavras do nome e ganharam regra em 10/12/2026, depois da leitura do regulamento: POWR11 (Índice de Energia Elétrica) e NOVO11 (Nasdaq Novo Brazil: ações listadas nos EUA de empresas com o Brasil como principal origem da receita) em Renda Variável Brasil, Setoriais e temáticos Brasil; MOND (Bloomberg Multi-Thematic: ações globais ligadas a vários temas) em Renda Variável Global, Setoriais e temáticos globais. Os 252 saem com fator.
 - Em 09/12/2026, os regulamentos que estavam na fila da leitura por LLM foram lidos nesta máquina pelo Claude Code (Claude Opus 5.5, pela assinatura, sem a API), com a mesma pergunta e a mesma conferência do programa. Foram 81 de índice (os 71 sem benchmark, o B-Index com "Não se aplica" na CVM e 9 com regulamento mais novo que o lido) e 12 de taxa, e todos acharam o valor. `lido_por` registra quem leu. Como todas acharam o valor, a API só relê esses fundos quando sair regulamento mais novo.
-- A B3 não publica o arquivo de instrumentos final desde 11/11/2026 (o de 12/11 está parcial). Fundo listado depois sai impedido por "Sem ISIN" até a B3 publicar.
+- Em 10/12/2026, do mesmo jeito, foram lidos os 13 regulamentos que entraram na fila: o índice dos 8 ETFs que entraram no universo nesse dia e a taxa dos 5 que estão fora da ANBIMA (DORO, LIQI, MOND, NOVO11 e TRJR). Os 13 passaram na conferência do programa. A taxa do TRJR é por faixa de patrimônio (0,07% ao ano até R$ 250 milhões, 0,06% até R$ 1 bilhão, 0,05% acima) e segue vazia, com as faixas no aviso. A custódia do NOVO11 ficou vazia: o regulamento diz 0,03% sobre o patrimônio sem dizer o período.
+
+**O que mudou de 08/12 para 10/12/2026.** A partir de 10/12/2026, a B3 é consultada só pelo site sistemaswebb3-listados, sem critério de negociação. Até 09/12/2026, o ticker e o ISIN vinham do [arquivo de instrumentos](https://arquivos.b3.com.br/tabelas/InstrumentsConsolidated). O último arquivo completo era o de 11/11/2026, e só entrava ETF já negociado. As duas rodadas têm 252 ativos.
+
+| Mudança | ETFs |
+|---|---|
+| Saíram: negociam, mas não estão na lista de fundos do site | AGGX11, BNDX11, CLOB11, GOAT11, TD3511, TD5011, TD6011 e USDB11 |
+| Entraram: ainda sem negócio em 11/11/2026 | GPRE11, NOVO11, POWR11, TRJR e XF3511 |
+| Entraram: listados entre 08/12 e 10/12/2026 | DORO, LIQI e MOND |
+| Passaram a ter ticker e ISIN, pelo site | BDEV11, DEBX11, HYPH11, HYPL11, NTB511, PLUS11, TUDO11, XBB511, XBIB11 e XDIV11. TUDO11, XBB511 e XBIB11 saíram de Impedidos |
+| Passaram a ter ISIN, ainda sem ticker | BIMA, PRNX e TSOU |
+| Passaram a impedidos por "Sem ticker" | EETH11 e MARG11 |
+| Ticker tirado dos demais códigos do detalhe, com aviso | T10R11, cujo código principal no site era T10R0 |
 
 ## Como funciona
 
+O [fluxograma da importação](docs/fluxo-da-importacao.html) resume as etapas, as fontes e as regras de cada campo. No GitHub o arquivo aparece como código: abra no navegador depois de baixar.
+
 | # | Etapa | Fonte | Chave em `[funcionalidades]` |
 |---|---|---|---|
-| 1 | Universo: arquivo de instrumentos final mais novo → ativos-base à vista; fundos listados do tipo → CNPJ | B3 | `produtos.<tipo>.habilitado` |
+| 1 | Universo: lista de fundos listados do tipo → um ativo por fundo, com CNPJ e ticker do detalhe e ISIN da base de ISIN | B3, só o site | `produtos.<tipo>.habilitado` |
 | 2 | Cadastro de fundo, classe e subclasse | CVM | sempre |
 | 3 | Códigos, nomes comerciais, classificação, tributação, taxas, link do regulamento | ANBIMA | `anbima` |
 | 4 | Classificações da casa | `entrada/classificacoes.xlsx` | `classificacoes_da_casa` |
@@ -98,9 +113,17 @@ Impedimentos de 08/12/2026, em ativos (um ativo pode ter mais de um): fora da AN
 
 Uma fonte que falha não derruba as outras: o relatório mostra a fonte como indisponível e nenhuma desativação por ausência é emitida.
 
-**Só ativo-base à vista.** Entra a cota com `CTF` no ISIN, negociada no mercado à vista (ou, no ETF de renda fixa, no segmento em que a B3 publica o à vista). Recibo, direito, lote de bloco, fracionário e mercado primário ficam fora e são contados por motivo no Resumo. O final do ticker não decide: SUPF12 é cota, CDHY15 é recibo.
+**Todo fundo listado entra.** O universo é a [lista de fundos listados](https://sistemaswebb3-listados.b3.com.br/fundsListedPage/) do site da B3, nos tipos do produto (ETF: ETF, ETF-RF, ETF-CRIPTO e ETF-FII), negociado ou não. Não há filtro de negociação nem de mercado: a lista tem um fundo por sigla, e cada fundo é um ativo.
 
-**Ticker → CNPJ, sem tabela à mão.** A sigla do instrumento liga ao fundo listado na B3, cujo detalhe traz o CNPJ. Para ETF negociado sem fundo listado (BNDX11 e USDB11 em 11/11/2026), vale o código B3 da ANBIMA, se apontar uma única classe registrada na CVM como fundo de índice e esse CNPJ não for de outro listado.
+**CNPJ, ticker e ISIN só do site da B3, sem tabela à mão.**
+
+| Campo | Regra |
+|---|---|
+| CNPJ | O do detalhe do fundo listado. Sem CNPJ, o ativo sai impedido por "CNPJ não identificado" |
+| Ticker | O código de negociação do detalhe, na forma sigla + 2 dígitos (BOVA11). Fora dessa forma, vale o único código dessa forma entre os demais códigos do mesmo detalhe, com o aviso "Código de negociação fora do padrão" (T10R11 em 10/12/2026, cujo código principal era T10R0). Sem nenhum, o ativo sai impedido por "Sem ticker" |
+| ISIN | O da [base de ISIN](https://sistemaswebb3-listados.b3.com.br/isinPage/) do mesmo site: o único de cota (tipo CTF), ativo, cujo código de emissor é a sigla do fundo. Sem nenhum, "Sem ISIN"; com mais de um, "ISIN não identificado" |
+
+A ANBIMA não liga ticker a CNPJ: ela só dá os dados do fundo já identificado e, no fundo de várias classes, diz qual classe é a do ticker. ETF que negocia mas não está na lista do site fica fora do universo (8 em 10/12/2026: AGGX11, BNDX11, CLOB11, GOAT11, TD3511, TD5011, TD6011 e USDB11).
 
 **Novo, atualização, desativação.** O ativo é casado com a base pelo CNPJ da classe, depois por ISIN e por ticker.
 
@@ -112,7 +135,7 @@ Uma fonte que falha não derruba as outras: o relatório mostra a fonte como ind
 | Na base e fora do universo, com encerramento na CVM ou na ANBIMA, ou fora da B3 | Desativações e tickers: desativar |
 | Na base e fora do universo, sem evidência que baste | Desativações e tickers: conferir |
 
-Desativação por ausência só sai com arquivo de instrumentos final e todas as fontes respondendo. Se mais de 10% da base do produto fosse desativada de uma vez (e mais de 3 ativos), nenhuma sai e o relatório avisa.
+Desativação por ausência na B3 só sai quando o fundo saiu da lista do site e o ISIN saiu da base de ISIN (ou ficou inativo), com as duas baixadas no dia e todas as fontes respondendo. O ISIN ativo segura em "conferir" o ETF cadastrado que negocia fora da lista, como os 8 acima. Se mais de 10% da base do produto fosse desativada de uma vez (e mais de 3 ativos), nenhuma sai e o relatório avisa.
 
 **Taxa e benchmark que faltam.** Desde 08/12/2026 não impedem o ETF: o ativo vai para Novos cadastros com a célula vazia em amarelo e o motivo (sem taxa, taxa escalonada, sem benchmark) na aba Impedimentos e avisos. Nas abas de layout, célula vazia em vermelho claro é o campo que impede. Para voltarem a impedir, acrescente `taxa_global` e `benchmark` a `obrigatorios` do produto em `config.toml`.
 
@@ -181,7 +204,7 @@ FII, FIAgro, FI-Infra, FIP e FIDC estão pré-configurados em `config.toml` com 
 python -m unittest discover -s tests -v
 ```
 
-Rodam sem rede, com amostras no formato real das fontes: 126 testes em 09/12/2026, para o filtro da B3, a rede, o cliente do LLM (os três formatos, recusa, resposta cortada, modelo de reserva, erro sem a chave), a conferência e a decisão da taxa e do índice, o cache de leituras e as regras de fator de risco e estratégia (conferidas em 81 ETFs reais).
+Rodam sem rede, com amostras no formato real das fontes: 141 testes em 10/12/2026, para a identificação pela B3 (ticker do detalhe, lista de fundos com cache, base de ISIN, montagem do universo, desativação por ausência), a rede, o cliente do LLM (os três formatos, recusa, resposta cortada, modelo de reserva, erro sem a chave), a conferência e a decisão da taxa e do índice, o cache de leituras e as regras de fator de risco e estratégia (conferidas em 81 ETFs reais).
 
 ## Estrutura
 
@@ -190,7 +213,7 @@ Rodam sem rede, com amostras no formato real das fontes: 126 testes em 09/12/202
 | `cli.py` | `rodar` e `conferir`; único lugar que encadeia as etapas |
 | `config.py`, `rede.py`, `util.py` | Configuração, HTTP só com biblioteca padrão, normalização |
 | `b3.py`, `cvm.py`, `anbima.py`, `cvm_portal.py` | Uma fonte por módulo |
-| `universo.py` | Ticker → CNPJ → fundo, classe, subclasse |
+| `universo.py` | Fundo listado no site da B3 → CNPJ, ticker e ISIN → fundo, classe, subclasse |
 | `layout.py`, `montagem.py`, `regras.py`, `manual.py` | As 58 colunas, a linha de cada ativo e as regras da casa |
 | `regulamento.py`, `llm.py` | Leitura do regulamento: documento, pergunta, conferência do trecho, correção, cache; chamada ao LLM |
 | `indice.py`, `taxa.py` | Benchmark e taxa: o que perguntar, como conferir e qual fonte vale |
@@ -201,8 +224,9 @@ Rodam sem rede, com amostras no formato real das fontes: 126 testes em 09/12/202
 
 - Duração (anos), Duração Extensão (anos) e Código GIIN não têm fonte automática para ETF e saem vazios.
 - Código Anbima e Código CVM do bloco de classe ou subclasse são os da subclasse. Sem subclasse, ficam vazios e não geram aviso; o Código Anbima da classe segue no bloco da classe. Em 08/12/2026 nenhum ETF tinha subclasse (nenhuma das 280 classes de fundo de índice no cadastro da CVM), então as duas colunas saem vazias.
-- Taxa de Administração, de Gestão e de Custódia só saem quando o regulamento as fixa em separado (54 de 252 regulamentos lidos): a ANBIMA só publica a taxa Global.
-- A API de fundos listados da B3 não é oficial; a lista fica em cache por 7 dias.
-- A pergunta ao LLM leva a página 1 e as páginas com mais palavras-âncora. Na leitura de 09/12/2026, em 11 de 93 regulamentos a página certa ficou de fora: a que define o índice em ARGE11, AUVP11, BEST11, CORN11, GPUS11, PEVC11, PHIP11, PRNX e SPVT11, e a da custódia em BDEV e BLFT11. Só com a pergunta, esses sairiam "não consta", "só no nome", sem o P2 ou sem a custódia. A conferência aceita trecho de qualquer página do regulamento, e as leituras gravadas usam a página certa.
+- Taxa de Administração, de Gestão e de Custódia só saem quando o regulamento as fixa em separado (em 10/12/2026, 59 dos 252 ETFs saíram com alguma delas): a ANBIMA só publica a taxa Global.
+- As APIs do site da B3 (fundos listados e base de ISIN) não são oficiais. A lista de fundos fica em cache por 7 dias e o detalhe de cada fundo por 30; o fundo que veio sem ticker ou sem CNPJ tem o detalhe pedido de novo a cada lista. A base de ISIN (zip de cerca de 7 MB, gerado de madrugada) é baixada uma vez por geração.
+- A pergunta ao LLM leva a página 1 e as páginas com mais palavras-âncora. Na leitura de 09/12/2026, em 11 de 93 regulamentos a página certa ficou de fora: a que define o índice em ARGE11, AUVP11, BEST11, CORN11, GPUS11, PEVC11, PHIP11, PRNX e SPVT11, e a da custódia em BDEV e BLFT11. Só com a pergunta, esses sairiam "não consta", "só no nome", sem o P2 ou sem a custódia. A conferência aceita trecho de qualquer página do regulamento, e as leituras gravadas usam a página certa. Na leitura de 10/12/2026, a página que descreve o índice do MOND e do NOVO11 (item 3.1, página 10) também ficou de fora; o nome veio da cláusula de licença da página 5, que também o traz.
 - O percentual que a extração do PDF parte com espaço ("0,0 3%" no BLFT11) não é reconhecido na conferência da taxa.
 - Os ramos de várias classes e de subclasse só se validam com dado real quando FII, FIP ou FIDC forem ligados: todo ETF tem uma classe e nenhuma subclasse.
+- Com a B3 só pelo site, sai um ativo por fundo listado e um ticker por fundo. O fundo com mais de uma cota negociada (subclasses, em FII ou FIDC) pede regra própria antes de o produto ser ligado.

@@ -313,7 +313,7 @@ def perguntar(cliente: Cliente, sistema: str, texto: str, conferir: Callable[[di
 
 def cabecalho(cliente: Cliente, ativo: Ativo, documento: Documento, hoje: date) -> dict:
     """As colunas da linha do cache que nao dependem do assunto."""
-    # Fundo listado depois do arquivo de instrumentos ainda nao tem ticker: fica a sigla da B3, para a linha ser achada.
+    # Fundo sem ticker no site da B3 (recem-listado, por exemplo): fica a sigla, para a linha ser achada.
     return {"cnpj": ativo.cnpj_classe, "ticker": ativo.ticker or ativo.sigla, "documento": documento.identificador,
             "data_documento": documento.data, "fonte_documento": documento.fonte,
             "lido_por": assinatura(cliente) if not getattr(cliente, "reserva", "")

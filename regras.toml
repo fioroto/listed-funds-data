@@ -64,8 +64,9 @@ validado = false
 # docs/racional-classificacao.md. Em resumo:
 # - Fator de risco = o que move a cota em reais. Renda fixa no Brasil pelo indexador da maior parte
 #   da carteira (CDI/Selic, prefixado, IPCA); acoes pelo pais das empresas, com ou sem hedge
-#   cambial; renda fixa no exterior a parte; cripto, commodities, moedas, multiativo e retorno
-#   absoluto em Alternativo.
+#   cambial; renda fixa no exterior a parte; cripto, commodities, o real contra o dolar,
+#   multiativo e retorno absoluto em Alternativo. Excecao da casa (09/12/2026): o futuro de dolar
+#   comprado (estrategia Dolar) fica em Renda Variavel Global.
 # - Estrategia = grupo de pares: ETFs da mesma estrategia sao trocaveis entre si e se comparam por
 #   taxa, liquidez e tamanho. Cada estrategia pertence a um fator so (o programa recusa a mesma
 #   estrategia com dois fatores).
@@ -76,8 +77,8 @@ validado = false
 #
 # Avaliadas em ordem; vale a primeira que casar. "padrao" e uma expressao regular sobre benchmark,
 # razao social, nome comercial e nome de pregao, em maiusculas, sem acento e sem pontuacao, com "+"
-# escrito MAIS ("S&P 500" vira "S P 500"; "IMA-B 5+" vira "IMA B 5 MAIS"). "tipo_b3", "tipo_anbima"
-# e "categoria_b3" comparam por igualdade. O prazo sai de "N anos", "0 a 4 anos", ano de
+# escrito MAIS ("S&P 500" vira "S P 500"; "IMA-B 5+" vira "IMA B 5 MAIS"). "tipo_b3" (o tipo na lista
+# de fundos listados do site da B3) e "tipo_anbima" comparam por igualdade. O prazo sai de "N anos", "0 a 4 anos", ano de
 # vencimento (NTN-B 2035), IDEX Bnn (NTN-B 20nn), DAP n, IMA-B 5, IMA-B 5+, "ultralongo" e
 # "Prazo N Anos" e "ITBR Tesouro IPCA N Anos" (duration-alvo).
 # A ordem importa: em 08/12/2026, 51 dos 252 ETFs casavam com regras de mais de um grupo.
@@ -86,7 +87,8 @@ validado = false
 # ("GOLD & BITCOIN"); com hedge antes de sem hedge; renda fixa antes de acoes ("IDEX CDI CORE ESG");
 # acoes no exterior antes das do Brasil ("S&P SMALLCAP 600"); no Brasil, dividendos antes de fatores
 # e fatores antes do Ibovespa ("IBOV SMART DIVIDENDOS"), setoriais antes de ESG
-# ("INFRAESTRUTURA ESG"). Todos os 252 saem com fator; grupos e contagens estao no racional.
+# ("INFRAESTRUTURA ESG"). Em 10/12/2026, os 252 sairam com fator (MOND, NOVO11 e POWR11 ganharam
+# regra nesse dia); grupos e contagens estao no racional.
 
 [fatores]
 opcoes = ["Pós-fixado", "Prefixado", "Inflação", "Renda Variável Brasil", "Renda Variável Global",
@@ -246,9 +248,11 @@ fator = "Alternativo"
 estrategia = "Real contra o dólar"
 foco = "Brasil"
 
+# Dolar comprado: Renda Variavel Global por decisao da casa em 09/12/2026. Pela pergunta 2 do
+# racional (moeda) ficaria em Alternativo, onde esteve ate essa data.
 [[estrategia]]
 padrao = '\bDOLAR\b|\bCAMBIAL\b|\bBRL USD\b'
-fator = "Alternativo"
+fator = "Renda Variável Global"
 estrategia = "Dólar"
 foco = "EUA"
 
@@ -380,8 +384,10 @@ fator = "Renda Variável Global"
 estrategia = "Setoriais e temáticos globais"
 foco = "EUA"
 
+# MULTI THEMATIC: MOND (Bloomberg Multi-Thematic Total Return Index, acoes globais ligadas a pelo menos
+# 4 temas, pesos iguais, item 3.1 do regulamento), sem regra ate 10/12/2026.
 [[estrategia]]
-padrao = '\bURANIUM\b|\bRARE EARTH\b|\bSTRATEGIC METALS\b'
+padrao = '\bURANIUM\b|\bRARE EARTH\b|\bSTRATEGIC METALS\b|\bMULTI THEMATIC\b'
 fator = "Renda Variável Global"
 estrategia = "Setoriais e temáticos globais"
 foco = "Global"
@@ -461,8 +467,13 @@ fator = "Renda Variável Brasil"
 estrategia = "Fatores Brasil"
 foco = "Brasil"
 
+# ENERGIA ELETRICA: POWR11 (Indice de Energia Eletrica da B3), sem regra ate 10/12/2026.
+# NOVO BRAZIL: NOVO11 (Nasdaq Novo Brazil Total Return Index): acoes listadas nos EUA de empresas com
+# pelo menos 25% da receita no Brasil e o Brasil como principal origem da receita (item 3.1 do
+# regulamento). O risco que move a cota e o das empresas no Brasil, como DOMESTIC EXPOSURE; sem regra
+# ate 10/12/2026.
 [[estrategia]]
-padrao = '\bIFNC\b|\bIMAT\b|\bUTILIDADE PUBLICA\b|\bBANCOS\b|\bCOMMODITIES\b|\bIAGRO|\bSETORES\b|\bDOMESTIC EXPOSURE\b|\bGLOBAL EXPOSURE\b|\bESTATAIS\b|\bPRIVADAS\b|\bINFRAESTRUTURA\b'
+padrao = '\bIFNC\b|\bIMAT\b|\bUTILIDADE PUBLICA\b|\bENERGIA ELETRICA\b|\bNOVO BRAZIL\b|\bBANCOS\b|\bCOMMODITIES\b|\bIAGRO|\bSETORES\b|\bDOMESTIC EXPOSURE\b|\bGLOBAL EXPOSURE\b|\bESTATAIS\b|\bPRIVADAS\b|\bINFRAESTRUTURA\b'
 fator = "Renda Variável Brasil"
 estrategia = "Setoriais e temáticos Brasil"
 foco = "Brasil"
@@ -485,21 +496,11 @@ fator = "Renda Variável Brasil"
 estrategia = "Brasil amplo"
 foco = "Brasil"
 
-# Redes de seguranca, depois de todas as expressoes: so o fator, sem estrategia nem foco. Os dois
-# vazios viram aviso ("Campos sem valor nas fontes") ate alguem escrever a regra do grupo.
+# Rede de seguranca, depois de todas as expressoes: so o fator, sem estrategia nem foco. Os dois
+# vazios viram aviso ("Campos sem valor nas fontes") ate alguem escrever a regra do grupo. As redes
+# pela categoria do arquivo de instrumentos (indice estrangeiro, acao brasileira) sairam em
+# 10/12/2026 com o arquivo: a B3 vem so do site, que nao separa indice estrangeiro de brasileiro, e
+# nenhum dos 239 ETFs da planilha de 08/12/2026 dependia delas. ETF novo sem regra sai sem fator, com aviso.
 [[estrategia]]
 tipo_b3 = "ETF-CRIPTO"
 fator = "Alternativo"
-
-[[estrategia]]
-categoria_b3 = "ETF FOREIGN INDEX"
-tipo_anbima = "ETF Renda Fixa"
-fator = "Renda Fixa Global"
-
-[[estrategia]]
-categoria_b3 = "ETF FOREIGN INDEX"
-fator = "Renda Variável Global"
-
-[[estrategia]]
-categoria_b3 = "ETF EQUITIES"
-fator = "Renda Variável Brasil"

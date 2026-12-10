@@ -1,14 +1,15 @@
-"""Universo de um produto: ticker -> CNPJ -> fundo, classe e subclasse.
+"""Universo de um produto: fundo listado no site da B3 -> CNPJ -> fundo, classe e subclasse.
 
-Nenhuma ligacao e escrita a mao: toda ela sai de uma fonte, e cada ativo
-guarda a regra que o ligou. O que nao liga vira impedimento com o motivo.
+A identificacao vem so do site da B3: entra todo fundo da lista de fundos
+listados dos tipos do produto, negociado ou nao, com CNPJ e ticker do detalhe
+do fundo e ISIN da base de ISIN. Nenhuma ligacao e escrita a mao; o que falta
+vira impedimento com o motivo.
 """
 from __future__ import annotations
 
-from collections import Counter
 from dataclasses import dataclass, field
 
-from cadastro_listados import anbima, cvm, util
+from cadastro_listados import anbima, b3, cvm, util
 
 IMPEDIMENTO = "Impedimento"
 AVISO = "Aviso"
@@ -29,11 +30,9 @@ class Ativo:
     ticker: str = ""
     isin: str = ""
     sigla: str = ""
-    categoria_b3: str = ""
     tipo_b3: str = ""                    # tipo do fundo listado na B3: ETF, ETF-RF, ETF-CRIPTO, ETF-FII
     nome_b3: str = ""
     cnpj_b3: str = ""
-    vinculo: str = ""                    # a regra que ligou o ticker ao CNPJ
     fundo: dict | None = None            # linhas do cadastro da CVM
     classe: dict | None = None
     subclasse: dict | None = None
@@ -57,26 +56,11 @@ class Ativo:
         self.ocorrencias.append(Ocorrencia(AVISO, titulo, motivo, campo, fontes))
 
 
-def exclusivo(cfg: dict) -> bool:
-    """Categoria so de ETF identifica o produto sozinha; FUNDS e dividida por FII, FIAgro, FIP...,
-    e ai so a lista de fundos listados diz de que produto e a sigla."""
-    return "FUNDS" not in {c.upper() for c in cfg["categorias_instrumento"]}
-
-
-def cnpjs_procurados(cfg: dict, listados: dict[str, dict], registro: cvm.Registro | None) -> set[str]:
-    """Os CNPJs a procurar na ANBIMA.
-
-    O que a B3 informa e, pela CVM, o do fundo e os das classes dele. Em produto
-    de categoria exclusiva entram tambem os fundos nao cancelados do tipo na CVM:
-    BNDX11 e USDB11 negociavam em 11/11/2026 sem estar na lista de fundos da B3, e
-    so o codigo B3 da ANBIMA liga esses tickers a um CNPJ.
-    """
+def cnpjs_procurados(listados: dict[str, dict], registro: cvm.Registro | None) -> set[str]:
+    """Os CNPJs a procurar na ANBIMA: o que o site da B3 informa e, pela CVM, o do fundo e os das classes dele."""
     procurados = {f["cnpj"] for f in listados.values() if f.get("cnpj")}
     if registro is None:
         return procurados
-    if exclusivo(cfg) and cfg["tipos_cvm"]:
-        procurados |= {util.cnpj(f.get("CNPJ_Fundo")) for f in registro.fundos.values()
-                       if f.get("Tipo_Fundo") in cfg["tipos_cvm"] and cvm.viva(f)}
     for cnpj in list(procurados):
         classe = registro.classe_do_cnpj(cnpj)
         fundo = registro.fundos.get(classe["ID_Registro_Fundo"]) if classe else registro.fundo_do_cnpj(cnpj)
@@ -86,63 +70,54 @@ def cnpjs_procurados(cfg: dict, listados: dict[str, dict], registro: cvm.Registr
     return procurados - {""}
 
 
-def montar(produto: str, cfg: dict, base: list[dict], listados: dict[str, dict], registro: cvm.Registro | None,
-           foto: anbima.Foto | None, dia_do_arquivo: str) -> tuple[list[Ativo], Counter]:
-    """(ativos do produto, funil com o que ficou de fora e por que)."""
-    funil: Counter = Counter()
-    por_sigla: dict[str, list[dict]] = {}
-    for instrumento in base:
-        por_sigla.setdefault(instrumento["asst"], []).append(instrumento)
-    so_do_produto = exclusivo(cfg)
+def montar(produto: str, cfg: dict, listados: dict[str, dict], isins: b3.BaseIsin | None, registro: cvm.Registro | None,
+           foto: anbima.Foto | None) -> list[Ativo]:
+    """Um ativo por fundo da lista do site da B3, sem filtro de negociacao."""
     ativos: list[Ativo] = []
-
-    def novo(instrumento: dict | None, sigla: str, listado: dict | None) -> Ativo:
-        ativo = Ativo(produto, sigla=sigla, nome_b3=(listado or {}).get("pregao") or (listado or {}).get("nome", ""),
-                      cnpj_b3=(listado or {}).get("cnpj", ""), tipo_b3=(listado or {}).get("tipo", ""))
-        if instrumento:
-            ativo.ticker, ativo.isin, ativo.categoria_b3 = instrumento["ticker"], instrumento["isin"], instrumento["categoria"]
-        if ativo.cnpj_b3:
-            ativo.vinculo = "sigla do fundo listado na B3 (Asst = acronym)"
-        return ativo
-
     for sigla, listado in sorted(listados.items()):
-        instrumentos = por_sigla.get(sigla, [])
-        if not instrumentos:
-            # Arquivo de instrumentos atrasado nao pode esconder listagem nova.
-            ativo = novo(None, sigla, listado)
-            ativo.impedir("Sem ISIN", f"fundo listado na B3 ({sigla}), mas sem cota no arquivo de instrumentos "
-                          f"de {util.data_br(dia_do_arquivo)}", "isin", "B3, arquivo de instrumentos")
-            ativos.append(ativo)
-            funil["listado fora do arquivo de instrumentos"] += 1
-            continue
-        for instrumento in instrumentos:
-            if instrumento["negociado"]:
-                ativos.append(novo(instrumento, sigla, listado))
-            else:
-                funil["ainda sem negociação"] += 1
-    for sigla, instrumentos in sorted(por_sigla.items()):
-        if sigla in listados:
-            continue
-        for instrumento in instrumentos:
-            if not instrumento["negociado"]:
-                funil["ainda sem negociação"] += 1
-            elif so_do_produto:
-                ativos.append(novo(instrumento, sigla, None))
-                funil["negociado sem fundo listado na B3"] += 1
-            else:
-                funil["cota de outro tipo de fundo"] += 1
+        ativo = Ativo(produto, ticker=util.texto(listado.get("ticker")).upper(), sigla=sigla,
+                      nome_b3=listado.get("pregao") or listado.get("nome", ""), cnpj_b3=listado.get("cnpj", ""),
+                      tipo_b3=listado.get("tipo", ""))
+        nota = util.texto(listado.get("nota_ticker"))
+        if not ativo.ticker:
+            ativo.impedir("Sem ticker", f"{nota or 'o detalhe do fundo não traz o código de negociação'} (sigla {sigla})",
+                          "ticker", "B3, site: detalhe do fundo listado")
+        elif nota:
+            ativo.avisar("Código de negociação fora do padrão", nota, "ticker", "B3, site: detalhe do fundo listado")
+        _isin(ativo, isins)
+        ativos.append(ativo)
 
-    da_b3 = {f["cnpj"] for f in listados.values() if f.get("cnpj")}
     for ativo in ativos:
-        _ligar_cnpj(ativo, cfg, registro, foto, da_b3)
-        if registro is not None and ativo.cnpj_b3:
+        if not ativo.cnpj_b3:
+            ativo.impedir("CNPJ não identificado", f"o detalhe do fundo {ativo.sigla} no site da B3 não trouxe o CNPJ",
+                          "fundo_cnpj", "B3, site: detalhe do fundo listado")
+        elif registro is not None:
             _resolver(ativo, cfg, registro, foto)
-        elif registro is None and ativo.cnpj_b3:
+        else:
             ativo.impedir("Fonte indisponível", "o cadastro da CVM não pôde ser baixado nem lido do disco nesta execução: ficam "
                           "sem fonte os dados do fundo e da classe", "fundo_cnpj", "CVM, registro_fundo_classe")
         if foto is not None and ativo.anb_classe is None and ativo.cnpj_classe in foto.por_cnpj:
             ativo.anb_fundo, ativo.anb_classe = foto.por_cnpj[ativo.cnpj_classe]
-    return ativos, funil
+    return ativos
+
+
+def _isin(ativo: Ativo, isins: b3.BaseIsin | None) -> None:
+    """O ISIN da cota: o unico de tipo CTF, ativo, cujo codigo de emissor e a sigla (um so em cada um dos
+    252 ETFs listados em 10/12/2026)."""
+    fonte = "B3, site: base de ISIN"
+    if isins is None:
+        ativo.impedir("Fonte indisponível", "a base de ISIN da B3 não pôde ser baixada nem lida do disco nesta execução",
+                      "isin", fonte)
+        return
+    achados = isins.da_sigla(ativo.sigla)
+    if len(achados) == 1:
+        ativo.isin = achados[0]
+    elif not achados:
+        ativo.impedir("Sem ISIN", f"a base de ISIN da B3 de {util.data_br(isins.data)} não tem ISIN de cota ativo do emissor "
+                      f"{ativo.sigla}", "isin", fonte)
+    else:
+        ativo.impedir("ISIN não identificado", f"a base de ISIN da B3 de {util.data_br(isins.data)} tem "
+                      f"{len(achados)} ISINs de cota ativos do emissor {ativo.sigla} ({', '.join(achados)})", "isin", fonte)
 
 
 def mesmo_codigo(codigo_b3, ativo: Ativo) -> bool:
@@ -150,32 +125,6 @@ def mesmo_codigo(codigo_b3, ativo: Ativo) -> bool:
     em 08/12/2026), entao os dois valem."""
     codigo = util.texto(codigo_b3).upper()
     return bool(codigo) and codigo in (ativo.ticker, ativo.sigla)
-
-
-def _ligar_cnpj(ativo: Ativo, cfg: dict, registro, foto, da_b3: set[str]) -> None:
-    """Sem CNPJ da B3, tenta o codigo B3 da ANBIMA (foi ele que ligou o BNDX11 no etf-monitor).
-
-    Travas: uma unica classe com aquele codigo; o CNPJ dela tem de existir na
-    CVM com o tipo do produto; e nao pode ser o CNPJ de outro fundo listado na
-    B3. Codigo errado na ANBIMA nao pode criar ligacao: em 08/12/2026 ela
-    registrava BOVB11 na classe do B5MB11 e BDEF11 na do BCIC11.
-    """
-    if ativo.cnpj_b3 or not ativo.ticker:
-        return
-    candidatos = {}
-    for codigo in (ativo.ticker, ativo.sigla):
-        for fundo, classe, _ in (foto.por_ticker.get(codigo, []) if foto and codigo else []):
-            candidatos[anbima.cnpj_da_classe(fundo, classe)] = (fundo, classe)
-    if len(candidatos) == 1:
-        cnpj = next(iter(candidatos))
-        na_cvm = (registro.classe_do_cnpj(cnpj) or registro.fundo_do_cnpj(cnpj)) if registro else None
-        do_fundo = registro.fundos.get(na_cvm.get("ID_Registro_Fundo", "")) if na_cvm else None
-        tipo = (do_fundo or na_cvm or {}).get("Tipo_Fundo", "")
-        if cnpj and cnpj not in da_b3 and na_cvm and (not cfg["tipos_cvm"] or tipo in cfg["tipos_cvm"]):
-            ativo.cnpj_b3, ativo.vinculo = cnpj, "código B3 da ANBIMA (codigo_b3 = ticker)"
-            return
-    ativo.impedir("CNPJ não identificado", f"a B3 não informa o CNPJ de {ativo.ticker} e o código B3 da ANBIMA não o liga "
-                  "a uma única classe registrada na CVM", "fundo_cnpj", "B3, fundos listados; ANBIMA")
 
 
 def _resolver(ativo: Ativo, cfg: dict, registro: cvm.Registro, foto) -> None:
@@ -197,7 +146,7 @@ def _resolver(ativo: Ativo, cfg: dict, registro: cvm.Registro, foto) -> None:
             classe = ligadas[0] if len(ligadas) == 1 else None
             if classe is None:
                 ativo.impedir("Classe não identificada", f"o fundo tem {len(vivas)} classes e nenhuma está ligada ao ticker "
-                              f"{ativo.ticker} pelo código B3 da ANBIMA", "classe_cnpj", "CVM; ANBIMA")
+                              f"{ativo.ticker or ativo.sigla} pelo código B3 da ANBIMA", "classe_cnpj", "CVM; ANBIMA")
         elif todas:
             classe = max(todas, key=lambda c: c.get("Data_Registro") or "")  # so canceladas: a mais recente explica a situacao
         else:
